@@ -14,11 +14,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: un journal de quêtes de jeu de rôle, enjoué mais net
-   IDEA: le tableau de quêtes d'une auberge, avec la fiche du héros
-   PICTURE: les 3 quêtes en avant en grandes cartes prune, chacune avec sa prochaine étape à cocher
-   COLOUR and TYPE: prune profond + corail, Pixelify Sans pour les niveaux, Rubik pour le texte
+   IDEA: le tableau de quêtes d'une auberge : chaque quête a son blason (icône du domaine) teint de sa difficulté
+   PICTURE: les 3 quêtes du soir en grandes cartes prune, triées de la plus simple à la plus dure
+   COLOUR and TYPE: prune + violet pour l'appli ; vert, jaune, orange, rouge réservés à la difficulté ; Pixelify Sans pour les niveaux, Rubik pour le texte
    LAYOUT: une colonne mobile, barre d'onglets en bas, fiches qui montent du bas */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#150c1a);--panel:light-dark(#f5eff8,#221527);--line:light-dark(#e5d9ec,#3a2843);--ink:light-dark(#1e1224,#f4edf7);--mute:light-dark(#6b5c73,#b8a9c0);--plum:light-dark(#3a1d49,#2c1638);--acc:#ff5a36;--hi:#ff5a36;--mid:#e3a010;--lo:#3d9be0;--xp:#14b39a}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#150c1a);--panel:light-dark(#f5eff8,#221527);--line:light-dark(#e5d9ec,#3a2843);--ink:light-dark(#1e1224,#f4edf7);--mute:light-dark(#6b5c73,#b8a9c0);--plum:light-dark(#3a1d49,#2c1638);--acc:#8b5cf6;--xp:#a78bfa;--d1:#2fb35a;--d2:#f2c200;--d3:#ff8a1f;--d4:#e5383b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -26,6 +26,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-u
 h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
 .wrap{max-width:640px;margin:0 auto;padding:16px 16px calc(110px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
+.ico{display:grid;place-items:center;border-radius:12px;flex:none;color:#241029}.ico.n{background:var(--line);color:var(--ink)}.ico svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -34,7 +35,7 @@ header{background:var(--plum);color:#fff;padding-top:env(safe-area-inset-top)}
 header .wrap{padding:14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
 header h1{font-size:26px;flex:1}
 .chip{display:flex;align-items:center;gap:10px;background:#ffffff1a;border-radius:14px;padding:6px 12px 6px 6px}
-.badge{width:38px;height:38px;border-radius:10px;background:var(--acc);display:grid;place-items:center;font-size:18px}
+.badge{width:38px;height:38px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:18px}
 .chip small{display:block;font-size:12px;opacity:.85;line-height:1.2}
 .mini{width:84px;height:6px;border-radius:3px;background:#ffffff33;overflow:hidden;margin-top:3px}.mini i{display:block;height:100%;background:var(--xp)}
 #upd{display:none;background:var(--acc);color:#fff}#upd.on{display:block}
@@ -47,54 +48,67 @@ header h1{font-size:26px;flex:1}
 .btn{min-height:44px;border-radius:12px;padding:0 16px;border:0;background:var(--acc);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
 .btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 .btn.on-dark{background:#ffffff24;color:#fff;border:0}
+.btn.light{background:#fff;color:#2c1638}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .btn:disabled{opacity:.5}
-.btn:focus-visible,.item:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.seg button:focus-visible,nav button:focus-visible,.qhead:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn:focus-visible,.item:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.seg button:focus-visible,nav button:focus-visible,.qhead:focus-visible,.sd:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .sec{margin-top:26px}.sec>h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .muted{color:var(--mute);font-size:14px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--panel);border-radius:14px;padding:4px}
 .seg button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:500;cursor:pointer}
 .seg button.on{background:var(--bg);box-shadow:0 1px 3px #0002;font-weight:600}
-.qc{background:var(--plum);color:#fff;border-radius:20px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
-.qc::after{content:"";position:absolute;right:-46px;top:-46px;width:130px;height:130px;border-radius:30px;background:var(--acc);opacity:.16;transform:rotate(20deg);pointer-events:none}
-.qhead{display:block;width:100%;text-align:left;background:none;border:0;padding:0;color:#fff;cursor:pointer}
-.qhead .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.qhead h2{font-size:22px}
-.qhead .meta{font-size:13px;opacity:.8;display:flex;align-items:center;gap:6px;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:13px;color:var(--mute)}.legend span{display:inline-flex;align-items:center;gap:6px}
+.qc{background:var(--plum);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px;position:relative}
+.qhead{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:0;color:#fff;cursor:pointer}
+.qhead .ico{width:56px;height:56px;border-radius:16px}
+.qhead .b{flex:1}
+.qhead h2{font-size:20px}
+.qhead .meta{font-size:13px;opacity:.8;margin-top:3px;display:block}
+.qhead .pc{font-size:20px}
+.easiest{position:absolute;top:-9px;right:14px;background:var(--d1);color:#10331c;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px}
 .qc .bar{background:#ffffff26}
-.nextstep{margin-top:14px;padding:12px;background:#ffffff14;border-radius:14px;display:flex;align-items:center;gap:12px}
-.nextstep .t{flex:1}.nextstep small{display:block;opacity:.75;font-size:12px}
+.nextstep{margin-top:12px;padding:10px 10px 10px 12px;background:#ffffff14;border-radius:14px;display:flex;align-items:center;gap:12px}
+.nextstep .t{flex:1}.nextstep small{display:flex;align-items:center;gap:6px;opacity:.8;font-size:12px}
 .note{margin:10px 0 0;font-size:14px;opacity:.85}
 .dot{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);font-weight:500}
-.bar{height:12px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--xp);transition:width .4s}
+.bar{height:10px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--xp);transition:width .4s}
 .slot{border:2px dashed var(--line);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .check{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--panel);border-radius:12px;margin-bottom:8px;cursor:pointer}
-.check input{width:22px;height:22px;accent-color:var(--xp);flex:none}
-.check.done span{text-decoration:line-through;color:var(--mute)}
-.week{display:flex;gap:6px;margin-top:8px}.week i{flex:1;height:14px;border-radius:4px;background:var(--line)}.week i.f{background:var(--xp)}
-.banner{background:#e3a01022;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.check input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.check .ico{width:34px;height:34px;border-radius:10px;background:var(--line);color:var(--ink)}
+.check span.t{flex:1}.check.done span.t{text-decoration:line-through;color:var(--mute)}
+.week{display:flex;gap:6px;margin-top:8px}.week i{flex:1;height:14px;border-radius:4px;background:var(--line)}.week i.f{background:var(--acc)}
+.banner{background:#f2c20022;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 </style>
 <main class="wrap" id="view"></main>
 
 <style>
-.item{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;background:var(--panel);border:0;border-radius:12px;margin-bottom:8px;text-align:left;cursor:pointer}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;background:var(--panel);border:0;border-radius:14px;margin-bottom:8px;text-align:left;cursor:pointer}
+.item .ico{width:42px;height:42px}
 .item .t{flex:1;font-weight:500}.item small{display:block;color:var(--mute);font-weight:400;font-size:13px}
 .item .pc{font-family:"Pixelify Sans",monospace;font-size:18px}
-.inline{display:flex;gap:8px}.inline input{flex:1}
+.inline{display:flex;gap:8px;align-items:center}.inline input{flex:1}
 input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);width:100%}
 textarea{min-height:90px;resize:vertical}
 label.f{display:block;margin-top:12px;font-size:14px;color:var(--mute)}label.f>input,label.f>select,label.f>textarea{margin-top:4px;color:var(--ink)}
+.dp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.dp label{position:relative;cursor:pointer}
+.dp input{position:absolute;opacity:0;width:1px;height:1px}
+.dp span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;border-radius:12px;border:2px solid transparent;background:var(--panel);font-size:13px;color:var(--ink);font-weight:500}
+.dp span i{width:22px;height:22px;border-radius:7px}
+.dp input:checked+span{border-color:var(--ink);font-weight:700}
+.dp input:focus-visible+span{outline:3px solid var(--acc)}
 .skill{padding:12px;background:var(--panel);border-radius:12px;margin-bottom:8px}
-.skill .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.skill .top{display:flex;align-items:center;gap:10px}.skill .top strong{flex:1}
+.skill .ico{width:36px;height:36px;border-radius:10px;background:var(--acc);color:#fff}
 .lv{font-family:"Pixelify Sans",monospace;font-size:20px;color:var(--acc)}
 .big{display:flex;gap:16px;align-items:center;background:var(--plum);color:#fff;border-radius:20px;padding:20px}
 .big .badge{width:72px;height:72px;font-size:34px;border-radius:18px;flex:none}
 .trophy{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.trophy .cup{width:40px;height:40px;border-radius:10px;background:var(--mid);color:#fff;display:grid;place-items:center;flex:none}
+.trophy .ico{width:44px;height:44px}
 .days{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.days label{display:flex;align-items:center;gap:4px;padding:6px 10px;background:var(--panel);border-radius:8px;font-size:14px;color:var(--ink)}
-table.gains{width:100%;border-collapse:collapse;font-size:14px}.gains td{padding:6px 0;border-bottom:1px solid var(--line)}.gains td:last-child{text-align:right;white-space:nowrap}
+table.gains{width:100%;border-collapse:collapse;font-size:14px}.gains td{padding:7px 0;border-bottom:1px solid var(--line)}.gains td:last-child{text-align:right;white-space:nowrap}
 </style>
 
 <style>
@@ -116,14 +130,18 @@ nav button.on{color:var(--acc);font-weight:600}
 .sheet{position:fixed;inset:0;display:none;z-index:20}.sheet.open{display:block}
 .sheet .bk{position:absolute;inset:0;background:#0009}
 .sheet .pn{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:20px 16px calc(32px + env(safe-area-inset-bottom));animation:up .22s ease-out}
-.sheet .hd{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:8px}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.sheet .hd .ico{width:48px;height:48px;border-radius:14px}
 .x{width:44px;height:44px;border-radius:12px;border:0;background:var(--panel);font-size:22px;cursor:pointer;flex:none}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
-.step{display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:48px;background:var(--panel);border-radius:10px;margin-bottom:6px}
-.step input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--xp);flex:none}
+.step{display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:50px;background:var(--panel);border-radius:10px;margin-bottom:6px}
+.step input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
 .step .t{flex:1}.step.done .t{text-decoration:line-through;color:var(--mute)}.step.next{outline:2px solid var(--acc)}
-.ib{width:36px;height:36px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;flex:none}
-.lock{background:#ff5a3618;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:8px}
+.sd{width:28px;height:28px;border-radius:8px;border:0;flex:none;padding:0;cursor:pointer}
+span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
+.ib{width:34px;height:36px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;flex:none}
+.lock{background:#e5383b18;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:8px}
+.h3{margin:18px 0 8px;font-size:17px}
 .timer{font-family:"Pixelify Sans",monospace;font-size:64px;text-align:center;margin:16px 0}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.show{opacity:1}#toast.lvl{background:var(--acc);color:#fff;font-family:"Pixelify Sans",monospace;font-size:22px;animation:pop .5s}
@@ -134,21 +152,46 @@ nav button.on{color:var(--acc);font-weight:600}
 
 <script>
 {
-const APP_VERSION='2.0';
-const SCHEMA=2;
-const EN={haute:{l:'Chantier',d:'en forme',c:'var(--hi)'},moyenne:{l:'Atelier',d:'normal',c:'var(--mid)'},basse:{l:'Cocon',d:'crevé',c:'var(--lo)'}};
+const APP_VERSION='3.0';
+const SCHEMA=3;
+/* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
+const DIFFS=['vert','jaune','orange','rouge'];
+const DF={vert:{l:'Facile',c:'var(--d1)',d:'Facile et rapide : un gain express'},jaune:{l:'Moyen',c:'var(--d2)',d:'Rapide mais pas si facile, ou facile mais un peu long'},orange:{l:'Difficile',c:'var(--d3)',d:'Demande de l’effort et du temps'},rouge:{l:'Épique',c:'var(--d4)',d:'Long et dur : une grosse session'}};
+const XP={step:{vert:5,jaune:10,orange:20,rouge:35},quest:{vert:10,jaune:20,orange:40,rouge:80},prereq:2,ritual:10,flemme:5};
+const SKILL_CURVE={base:80,g:1.25},HERO_CURVE={base:150,g:1.3};
+/* Icônes des domaines */
+const IC={
+ palette:{n:'Palette',s:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.4-.5-.7-.5-1.2 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4.1-4-7.5-9-7.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/><circle cx="17" cy="10.5" r="1.2"/>'},
+ buche:{n:'Bûche',s:'<ellipse cx="6.5" cy="12" rx="3.5" ry="6"/><path d="M6.5 6H18a3.5 6 0 0 1 0 12H6.5"/><ellipse cx="6.5" cy="12" rx="1.3" ry="2.3"/><path d="M12 9h4M11 14h5"/>'},
+ imprimante:{n:'Imprimante 3D',s:'<path d="M4 21V4h16v17"/><path d="M4 8h16"/><path d="M10 8v3l2 2 2-2V8"/><path d="M7 18h10"/><path d="M10 18v-2h4v2"/>'},
+ montagne:{n:'Diorama',s:'<path d="M2 20l7-11 4 6 3-4 6 9z"/><circle cx="17" cy="6" r="2"/>'},
+ croix:{n:'Point de croix',s:'<path d="M5 5l4 4M9 5l-4 4M15 5l4 4M19 5l-4 4M5 15l4 4M9 15l-4 4M15 15l4 4M19 15l-4 4M10 10l4 4M14 10l-4 4"/>'},
+ puce:{n:'Électronique',s:'<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>'},
+ cle:{n:'Bidouillage',s:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'},
+ escalade:{n:'Escalade',s:'<path d="M9 3h5a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path d="M18 9l-4 1.5"/><path d="M9 8v8"/>'},
+ haltere:{n:'Musculation',s:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>'},
+ manette:{n:'Jeu vidéo',s:'<path d="M6 8h12a4 4 0 0 1 4 4v1.5a2.5 2.5 0 0 1-4.6 1.4L16 13H8l-1.4 1.9A2.5 2.5 0 0 1 2 13.5V12a4 4 0 0 1 4-4z"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16" cy="11" r=".8"/><circle cx="18" cy="13" r=".8"/>'},
+ ciseaux:{n:'Arts créatifs',s:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8L20 18M8.5 16.2L20 6"/>'},
+ livre:{n:'Lecture',s:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>'},
+ musique:{n:'Musique',s:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'},
+ maison:{n:'Maison',s:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'},
+ cuisine:{n:'Cuisine',s:'<path d="M6 13h12v3a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M4 13h16"/><path d="M9 9c0-2 2-2 2-4M13 9c0-2 2-2 2-4"/>'},
+ etoile:{n:'Étoile',s:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'}
+};
+const GUESS=[[/peint|figurin|warhammer/,'palette'],[/bois|menuis|meuble|ebenist/,'buche'],[/3d|impression|imprim/,'imprimante'],[/diorama|decor|maquette/,'montagne'],[/croix|brod|couture|tricot|crochet/,'croix'],[/electr|arduino|soud|circuit/,'puce'],[/bidouill|repar|bricol|outil/,'cle'],[/escal|grimp|bloc/,'escalade'],[/muscu|sport|force|fitness/,'haltere'],[/jeu|gaming|video/,'manette'],[/art|crea|dessin|scrap/,'ciseaux'],[/lect|livre|lire/,'livre'],[/musi|guitar|piano/,'musique'],[/maison|menage|range/,'maison'],[/cuisin|recette|patiss/,'cuisine']];
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const iconKey=o=>(o&&o.icon&&IC[o.icon])?o.icon:((GUESS.find(([r])=>r.test(norm((o&&(o.skill||o.title))||'')))||[0,'etoile'])[1]);
+const ico=(o,bg)=>`<span class="ico${bg?'':' n'}"${bg?` style="background:${bg}"`:''} aria-hidden="true"><svg viewBox="0 0 24 24">${IC[iconKey(o)].s}</svg></span>`;
 const SKILLS=['Peinture','Impression 3D','Menuiserie','Diorama','Point de croix','Électronique','Bidouillage','Escalade','Musculation','Arts créatifs','Jeux vidéo'];
 const DN=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const T=(t,d)=>({title:t,diff:d});
 const SAMPLES=[
- {title:'Peindre une figurine',skill:'Peinture',energy:'basse',tasks:['Nettoyer et ébavurer','Assembler','Sous-couche','Aplats de base','Lavis','Éclaircissements / brossage à sec','Détails (yeux, métaux)','Socle','Vernis'],buys:[],others:[]},
- {title:'Imprimer une pièce 3D',skill:'Impression 3D',energy:'moyenne',tasks:['Trouver ou modéliser le fichier','Trancher dans le slicer','Lancer l’impression','Retirer les supports','Poncer et finir'],buys:['Filament'],others:[]},
- {title:'Fabriquer un meuble en bois',skill:'Menuiserie',energy:'haute',tasks:['Plan et cotes','Liste de débit','Découpe','Ponçage','Assemblage à blanc','Collage / vissage','Finition (huile ou vernis)'],buys:['Bois','Quincaillerie','Produit de finition'],others:['Libérer de la place dans l’atelier']},
- {title:'Diorama',skill:'Diorama',energy:'moyenne',tasks:['Croquis de la scène','Socle et relief','Éléments de décor','Peinture du décor','Végétation et détails','Placement des figurines'],buys:['Flocage / herbes statiques'],others:[]},
- {title:'Broderie point de croix',skill:'Point de croix',energy:'basse',tasks:['Préparer et centrer la toile','Quart haut gauche','Quart haut droit','Quart bas gauche','Quart bas droit','Contours et finitions','Mise en cadre'],buys:['Fils','Toile'],others:[]}
+ {title:'Peindre une figurine',skill:'Peinture',diff:'jaune',tasks:[T('Nettoyer et ébavurer','vert'),T('Assembler','vert'),T('Sous-couche','vert'),T('Aplats de base','jaune'),T('Lavis','vert'),T('Éclaircissements / brossage à sec','orange'),T('Détails (yeux, métaux)','orange'),T('Socle','jaune'),T('Vernis','vert')],buys:[],others:[]},
+ {title:'Imprimer une pièce 3D',skill:'Impression 3D',diff:'vert',tasks:[T('Trouver ou modéliser le fichier','jaune'),T('Trancher dans le slicer','vert'),T('Lancer l’impression','vert'),T('Retirer les supports','vert'),T('Poncer et finir','jaune')],buys:['Filament'],others:[]},
+ {title:'Fabriquer un meuble en bois',skill:'Menuiserie',diff:'rouge',tasks:[T('Plan et cotes','jaune'),T('Liste de débit','vert'),T('Découpe','orange'),T('Ponçage','jaune'),T('Assemblage à blanc','orange'),T('Collage / vissage','orange'),T('Finition (huile ou vernis)','jaune')],buys:['Bois','Quincaillerie','Produit de finition'],others:['Libérer de la place dans l’atelier']},
+ {title:'Diorama',skill:'Diorama',diff:'orange',tasks:[T('Croquis de la scène','vert'),T('Socle et relief','orange'),T('Éléments de décor','orange'),T('Peinture du décor','jaune'),T('Végétation et détails','jaune'),T('Placement des figurines','vert')],buys:['Flocage / herbes statiques'],others:[]},
+ {title:'Broderie point de croix',skill:'Point de croix',diff:'jaune',tasks:[T('Préparer et centrer la toile','vert'),T('Quart haut gauche','jaune'),T('Quart haut droit','jaune'),T('Quart bas gauche','jaune'),T('Quart bas droit','jaune'),T('Contours et finitions','orange'),T('Mise en cadre','vert')],buys:['Fils','Toile'],others:[]}
 ];
-/* Barème : une étape vaut 10 XP. Chaque niveau coûte 25 % de plus que le précédent. */
-const XP={task:10,prereq:2,ritual:10,flemme:5,questBase:20,questPerStep:2};
-const SKILL_CURVE={base:80,g:1.25}, HERO_CURVE={base:150,g:1.3};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -162,6 +205,7 @@ function level(x,c){let n=1,acc=0,need=c.base;while(x>=acc+need){acc+=need;n++;n
 const SK=x=>level(x,SKILL_CURVE),HR=x=>level(x,HERO_CURVE);
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+const dc=d=>DF[d]?DF[d].c:DF.jaune.c;
 
 const st={items:{},tab:lsGet('bl-tab')||'today',qtab:'active',sheet:null,confirm:false,timer:null};
 const DEFP=()=>({id:'profile',kind:'profile',v:SCHEMA,created:today(),goal:3,flemme:[]});
@@ -182,9 +226,15 @@ function migrate(o){o=clone(o);const from=o.v||0;
   if(o.kind==='ritual'){o.days=o.days||[];o.doneDates=o.doneDates||[]}
   if(o.kind==='profile'){o.goal=o.goal||3;o.created=o.created||today()}
  }
- if(from<2){ /* v2 : « parking » devient « backlog » ; l'XP est recalculée à partir de ce que tu as fait */
+ if(from<2){
   if(o.kind==='project'&&o.status==='parking')o.status='backlog';
   if(o.kind==='profile'){delete o.xp;delete o.weeks;o.flemme=o.flemme||[]}
+ }
+ if(from<3){ /* v3 : les catégories Chantier/Atelier/Cocon deviennent des couleurs de difficulté */
+  const M={basse:'vert',moyenne:'jaune',haute:'orange'};
+  if(o.kind==='project'||o.kind==='template'){o.diff=o.diff||M[o.energy]||'jaune';delete o.energy;o.icon=o.icon||''}
+  if(o.kind==='project')o.tasks.forEach(t=>{t.diff=t.diff||'jaune'});
+  if(o.kind==='template')o.tasks=o.tasks.map(t=>typeof t==='string'?{id:nid(),title:t,diff:'jaune'}:{id:t.id||nid(),title:t.title,diff:t.diff||'jaune'});
  }
  o.v=SCHEMA;return o}
 
@@ -196,12 +246,12 @@ function load(){let arr=[];try{arr=JSON.parse(lsGet('bl-data')||'[]')}catch(e){}
 
 /* L'XP n'est jamais stockée : elle est recalculée à partir de ce que tu as vraiment fait */
 function stats(){
- const xp={},weeks={};
- const add=(sk,n,d,sess)=>{sk=sk||'Divers';xp[sk]=(xp[sk]||0)+n;if(sess&&d){const k=wk(pYmd(d));weeks[k]=(weeks[k]||0)+1}};
- all('project').forEach(p=>{p.tasks.forEach(t=>t.done&&add(p.skill,XP.task,t.doneAt,1));p.prereqs.forEach(x=>x.done&&add(p.skill,XP.prereq));if(p.status==='done')add(p.skill,XP.questBase+XP.questPerStep*p.tasks.length)});
- all('ritual').forEach(r=>r.doneDates.forEach(d=>add(r.skill||r.title,XP.ritual,d,1)));
- (P().flemme||[]).forEach(f=>add(f.skill,XP.flemme,f.date,1));
- return{xp,weeks,total:Object.values(xp).reduce((a,b)=>a+b,0)}}
+ const xp={},weeks={},icons={};
+ const add=(o,n,d,sess)=>{const sk=o.skill||o.title||'Divers';if(!icons[sk])icons[sk]=o;xp[sk]=(xp[sk]||0)+n;if(sess&&d){const k=wk(pYmd(d));weeks[k]=(weeks[k]||0)+1}};
+ all('project').forEach(p=>{p.tasks.forEach(t=>t.done&&add(p,XP.step[t.diff]||10,t.doneAt,1));p.prereqs.forEach(x=>x.done&&add(p,XP.prereq));if(p.status==='done')add(p,XP.quest[p.diff]||20)});
+ all('ritual').forEach(r=>r.doneDates.forEach(d=>add(r,XP.ritual,d,1)));
+ (P().flemme||[]).forEach(f=>add({skill:f.skill||'Divers'},XP.flemme,f.date,1));
+ return{xp,weeks,icons,total:Object.values(xp).reduce((a,b)=>a+b,0)}}
 function act(fn){const b=stats();const r=fn();const a=stats();
  const hb=HR(b.total).n,ha=HR(a.total).n;
  if(ha>hb)toast('Héros niveau '+ha+' !',1);
@@ -219,6 +269,10 @@ function streak(weeks){
   if((weeks[wk(t)]||0)>=p.goal)n++;else if(!used.has(m)){used.add(m);n++}else break}
  return n}
 
+/* Ce qui reste à faire ensuite, et sa difficulté (pour trier « Ce soir ») */
+function nextOf(q){const pre=q.prereqs.find(x=>!x.done);if(pre)return{kind:'pre',x:pre,diff:'vert'};const t=q.tasks.find(x=>!x.done);if(t)return{kind:'task',x:t,diff:t.diff};return{kind:q.tasks.length?'finish':'empty',diff:q.tasks.length?'vert':'rouge'}}
+const rank=d=>Math.max(0,DIFFS.indexOf(d));
+
 /* Actions */
 function toggleTask(pid,tid){const p=clone(st.items[pid]);const t=p&&p.tasks.find(x=>x.id===tid);if(!t)return false;
  if(!t.done&&blocked(p)){toast('Remplis d’abord les prérequis');return false}
@@ -228,76 +282,81 @@ function togglePre(pid,xid){const p=clone(st.items[pid]);const x=p&&p.prereqs.fi
 function finish(pid){const p=clone(st.items[pid]);act(()=>{p.status='done';p.doneAt=today();put(p)});setTimeout(()=>toast('Quête terminée ! Trophée ajouté',1),2700)}
 function feature(pid,on){const p=clone(st.items[pid]);if(on&&active().length>=3){toast('3 quêtes en avant maximum : termines-en une d’abord');return}p.status=on?'active':'backlog';p.activeAt=Date.now();put(p)}
 function autofill(){const free=3-active().length;if(free<=0){toast('Tes 3 emplacements sont pris');return}
- const have=new Set(active().map(p=>p.energy));const pool=backlog().filter(p=>!p.tasks.length||p.tasks.some(t=>!t.done));
+ const pool=backlog().filter(p=>!p.tasks.length||p.tasks.some(t=>!t.done));
  if(!pool.length){toast('Ton backlog est vide : ajoute des quêtes');return}
- const pick=[];['haute','moyenne','basse'].forEach(e=>{if(free>pick.length&&!have.has(e)){const c=pool.find(p=>p.energy===e&&!pick.includes(p));if(c)pick.push(c)}});
+ /* équilibre : une quête facile, une moyenne, une costaude */
+ const groups=[['vert'],['jaune'],['orange','rouge']];const pick=[];
+ groups.forEach(g=>{if(free>pick.length&&!active().some(p=>g.includes(p.diff))){const c=pool.find(p=>g.includes(p.diff)&&!pick.includes(p));if(c)pick.push(c)}});
  pool.forEach(p=>{if(pick.length<free&&!pick.includes(p))pick.push(p)});
  pick.forEach((p,i)=>{const c=clone(p);c.status='active';c.activeAt=Date.now()+i;put(c)});toast(pick.length+' quête(s) mise(s) en avant');render()}
-function fromTemplate(t,title,skill,energy){return{id:'p'+nid(),kind:'project',v:SCHEMA,title,skill,energy,status:'backlog',created:Date.now(),note:'',
- tasks:(t?t.tasks:[]).map(x=>({id:nid(),title:x,done:false})),
+function fromTemplate(t,title,skill,diff){return{id:'p'+nid(),kind:'project',v:SCHEMA,title,skill,diff,icon:t?t.icon||'':'',status:'backlog',created:Date.now(),note:'',
+ tasks:(t?t.tasks:[]).map(x=>({id:nid(),title:x.title,diff:x.diff||'jaune',done:false})),
  prereqs:t?[...t.buys.map(x=>({id:nid(),title:x,type:'achat',done:false})),...t.others.map(x=>({id:nid(),title:x,type:'autre',done:false}))]:[]}}
 function ritualKey(r){return r.date&&r.date<today()?r.date:today()}
 function ritualDue(r){const t=today();return r.date?(r.date===t||(r.date<t&&!r.doneDates.includes(r.date))):r.days.includes(new Date().getDay())}
 function toggleRitual(rid){const r=clone(st.items[rid]);const key=ritualKey(r);const on=!r.doneDates.includes(key);act(()=>{r.doneDates=on?[...r.doneDates,key].slice(-400):r.doneDates.filter(d=>d!==key);put(r)})}
 
 /* Vues */
-const pill=e=>`<span class="pill"><span class="dot" style="background:${EN[e].c}"></span>${EN[e].l}</span>`;
+const dLabel=d=>`<span style="display:inline-flex;align-items:center;gap:6px"><span class="dot" style="background:${dc(d)}"></span>${DF[d]?DF[d].l:''}</span>`;
 function heroChip(s){const h=HR(s.total);$('#hero').innerHTML=`<span class="badge px">${h.n}</span><span><small>Héros niv. ${h.n}</small><span class="mini"><i style="width:${Math.round(100*h.into/h.need)}%"></i></span></span>`}
 function render(){
  const s=stats();heroChip(s);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
  $('#view').innerHTML=({today:vToday,quests:vQuests,shop:vShop,hero:vHero,more:vMore}[st.tab]||vToday)(s);
 }
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const legend=()=>`<div class="legend">${DIFFS.map(d=>`<span>${dLabel(d)}</span>`).join('')}</div>`;
 function vToday(s){
- const p=P(),wc=s.weeks[wk()]||0,a=active();
+ const p=P(),wc=s.weeks[wk()]||0;
+ const a=active().map(q=>({q,n:nextOf(q)})).sort((x,y)=>rank(x.n.diff)-rank(y.n.diff));
  const last=lsGet('bl-lastbackup'),days=last?Math.floor((Date.now()-+last)/864e5):null;
  let ban='';
  if(!standalone()&&!lsGet('bl-hideinstall'))ban=`<div class="banner"><strong>Installe-moi</strong> : sur iPhone, Partager puis « Sur l’écran d’accueil » ; sur Android, menu ⋮ puis « Installer l’application ». Ensuite tout marche sans connexion. <button class="btn sm ghost" data-act="hideinstall" style="margin-top:6px">Compris</button></div>`;
  else if(all('project').length&&(days===null||days>=14))ban=`<div class="banner">${days===null?'Tu n’as encore jamais fait de copie de secours.':'Dernière copie de secours il y a '+days+' jours.'} <button class="btn sm ghost" data-act="export" style="margin-top:6px">Faire une copie</button></div>`;
- const cards=a.map(q=>{const pre=q.prereqs.find(x=>!x.done),nt=q.tasks.find(x=>!x.done);let inner;
-  if(pre)inner=`<div class="nextstep"><span class="t"><small>À préparer d’abord</small>${esc(pre.title)}</span><button class="btn" data-act="pre" data-id="${q.id}" data-sub="${pre.id}">Fait</button></div>`;
-  else if(nt)inner=`<div class="nextstep"><span class="t"><small>Prochaine étape</small>${esc(nt.title)}</span><button class="btn" data-act="donenext" data-id="${q.id}" data-sub="${nt.id}">Fait</button></div>`;
-  else if(q.tasks.length)inner=`<div class="nextstep"><span class="t">Toutes les étapes sont faites</span><button class="btn" data-act="finish" data-id="${q.id}">Terminer</button></div>`;
+ const cards=a.map(({q,n},i)=>{let inner;
+  if(n.kind==='pre')inner=`<div class="nextstep"><span class="t"><small>À préparer d’abord</small>${esc(n.x.title)}</span><button class="btn light" data-act="pre" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></div>`;
+  else if(n.kind==='task')inner=`<div class="nextstep"><span class="t"><small>${dLabel(n.diff)} · prochaine étape</small>${esc(n.x.title)}</span><button class="btn light" data-act="donenext" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></div>`;
+  else if(n.kind==='finish')inner=`<div class="nextstep"><span class="t">Toutes les étapes sont faites</span><button class="btn light" data-act="finish" data-id="${q.id}">Terminer</button></div>`;
   else inner=`<p class="note">Cette quête n’a pas encore d’étapes : ajoute-les depuis l’onglet Quêtes.</p>`;
-  return`<div class="qc"><button class="qhead" data-act="check" data-id="${q.id}"><span class="top"><h2>${esc(q.title)}</h2><span class="px" style="font-size:20px">${prog(q)}%</span></span><span class="meta"><span class="dot" style="background:${EN[q.energy].c}"></span>${EN[q.energy].l}${q.skill?' · '+esc(q.skill):''} · ${q.tasks.filter(t=>t.done).length}/${q.tasks.length} étapes</span><span class="bar"><i style="width:${prog(q)}%"></i></span></button>${inner}${q.note?`<p class="note">Note : ${esc(q.note)}</p>`:''}</div>`}).join('');
+  return`<div class="qc">${i===0&&a.length>1&&n.kind!=='empty'?'<span class="easiest">Le plus simple</span>':''}<button class="qhead" data-act="check" data-id="${q.id}">${ico(q,dc(q.diff))}<span class="b"><h2>${esc(q.title)}</h2><span class="meta">${DF[q.diff].l}${q.skill?' · '+esc(q.skill):''} · ${q.tasks.filter(t=>t.done).length}/${q.tasks.length} étapes</span></span><span class="px pc">${prog(q)}%</span></button><span class="bar"><i style="width:${prog(q)}%"></i></span>${inner}${q.note?`<p class="note">Note : ${esc(q.note)}</p>`:''}</div>`}).join('');
  const slots=Array.from({length:3-a.length},()=>`<div class="slot"><span class="muted">Emplacement libre</span><span class="row" style="margin:0"><button class="btn sm ghost" data-act="tab" data-tab="quests" data-q="backlog">Choisir</button><button class="btn sm" data-act="autofill">L’appli choisit</button></span></div>`).join('');
  const rit=all('ritual').filter(ritualDue).sort((x,y)=>x.title.localeCompare(y.title));
- const ritH=rit.map(r=>{const k=ritualKey(r),d=r.doneDates.includes(k);return`<label class="check${d?' done':''}"><input type="checkbox" data-act="ritual" data-id="${r.id}"${d?' checked':''}><span>${esc(r.title)}${r.date&&r.date<today()?' <small class="muted">(en retard)</small>':''}</span></label>`}).join('');
- return ban+`<h2 style="font-size:28px;margin-bottom:12px">Ce soir</h2>${cards}${slots}
+ const ritH=rit.map(r=>{const k=ritualKey(r),d=r.doneDates.includes(k);return`<label class="check${d?' done':''}"><input type="checkbox" data-act="ritual" data-id="${r.id}"${d?' checked':''}>${ico(r)}<span class="t">${esc(r.title)}${r.date&&r.date<today()?' <small class="muted">(en retard)</small>':''}</span></label>`}).join('');
+ return ban+`<h2 style="font-size:28px;margin-bottom:8px">Ce soir</h2>${a.length?legend():''}${cards}${slots}
  <div class="row" style="margin-top:4px"><button class="btn ghost" data-act="flemme" style="flex:1">Pas d’énergie ? Mode flemme : 15 minutes</button></div>
  <div class="sec"><h3>Rendez-vous du jour</h3>${ritH||`<p class="muted">Rien de prévu aujourd’hui. Ajoute ton sport dans Plus › Rendez-vous.</p>`}</div>
- <div class="sec"><h3>Cette semaine <span class="px" style="color:var(--xp)">${wc}/${p.goal}</span></h3><div class="week">${Array.from({length:Math.max(p.goal,wc)},(_,i)=>`<i class="${i<wc?'f':''}"></i>`).join('')}</div><p class="muted">Série : ${streak(s.weeks)} semaine(s). Une semaine ratée est pardonnée chaque mois.</p></div>`}
+ <div class="sec"><h3>Cette semaine <span class="px" style="color:var(--acc)">${wc}/${p.goal}</span></h3><div class="week">${Array.from({length:Math.max(p.goal,wc)},(_,i)=>`<i class="${i<wc?'f':''}"></i>`).join('')}</div><p class="muted">Série : ${streak(s.weeks)} semaine(s). Une semaine ratée est pardonnée chaque mois.</p></div>`}
 function vQuests(){
  const L={active:active(),backlog:backlog(),done:done()}[st.qtab];
- const item=p=>`<button class="item" data-act="open" data-id="${p.id}"><span class="dot" style="background:${EN[p.energy].c}"></span><span class="t">${esc(p.title)}<small>${esc(p.skill||'Sans domaine')} · ${p.tasks.filter(t=>t.done).length}/${p.tasks.length} étapes${blocked(p)?' · verrouillée':''}</small></span><span class="pc">${p.status==='done'?'★':prog(p)+'%'}</span></button>`;
+ const item=p=>`<button class="item" data-act="open" data-id="${p.id}">${ico(p,dc(p.diff))}<span class="t">${esc(p.title)}<small>${DF[p.diff].l} · ${esc(p.skill||'Sans domaine')} · ${p.tasks.filter(t=>t.done).length}/${p.tasks.length} étapes${blocked(p)?' · verrouillée':''}</small></span><span class="pc">${p.status==='done'?'★':prog(p)+'%'}</span></button>`;
  return`<div class="seg">${[['active','En avant'],['backlog','Backlog'],['done','Terminées']].map(([k,l])=>`<button data-act="qtab" data-q="${k}" class="${st.qtab===k?'on':''}">${l}</button>`).join('')}</div>
  <form class="inline" data-form="idea" style="margin-top:14px"><input name="title" placeholder="Une idée ? Note-la en 10 secondes" aria-label="Idée rapide" required><button class="btn">Ajouter</button></form>
  <div class="row"><button class="btn ghost" data-act="newq" style="flex:1">Nouvelle quête détaillée</button>${st.qtab==='active'&&active().length<3?`<button class="btn" data-act="autofill">L’appli choisit</button>`:''}</div>
  <div class="sec">${L.length?L.map(item).join(''):`<p class="muted">${{active:'Aucune quête en avant. Choisis-en dans le backlog.',backlog:'Le backlog est vide. Ajoute tes idées ci-dessus.',done:'Pas encore de trophée. Le premier arrive vite !'}[st.qtab]}</p>`}</div>`}
 function vShop(){
  const ps=all('project').filter(p=>p.status!=='done'&&p.prereqs.some(x=>!x.done));
- const grp=type=>ps.map(p=>{const xs=p.prereqs.filter(x=>!x.done&&(type==='achat'?x.type==='achat':x.type!=='achat'));return xs.length?`<p class="muted" style="margin:14px 0 6px">${esc(p.title)}</p>`+xs.map(x=>`<label class="check"><input type="checkbox" data-act="pre" data-id="${p.id}" data-sub="${x.id}"><span>${esc(x.title)}</span></label>`).join(''):''}).join('');
+ const grp=type=>ps.map(p=>{const xs=p.prereqs.filter(x=>!x.done&&(type==='achat'?x.type==='achat':x.type!=='achat'));return xs.length?`<p class="muted" style="margin:14px 0 6px">${esc(p.title)}</p>`+xs.map(x=>`<label class="check"><input type="checkbox" data-act="pre" data-id="${p.id}" data-sub="${x.id}">${ico(p)}<span class="t">${esc(x.title)}</span></label>`).join(''):''}).join('');
  const a=grp('achat'),o=grp('autre');
  return`<h2 style="font-size:28px">Liste de courses</h2><p class="muted">Tout ce qu’il faut acheter pour débloquer tes quêtes, au même endroit.</p>${a||'<p class="muted">Rien à acheter. Ton porte-monnaie te remercie.</p>'}
  <div class="sec"><h3>Autres préparatifs</h3>${o||'<p class="muted">Aucun préparatif en attente.</p>'}</div>`}
 function vHero(s){
  const h=HR(s.total);
- const sk=Object.entries(s.xp).filter(([,v])=>v>0).sort((m,n)=>n[1]-m[1]).map(([k,v])=>{const l=SK(v);return`<div class="skill"><div class="top"><strong>${esc(k)}</strong><span class="lv">niv. ${l.n}</span></div><div class="bar"><i style="width:${Math.round(100*l.into/l.need)}%"></i></div><span class="muted">${v} XP · encore ${l.left} XP pour le niveau ${l.n+1}</span></div>`}).join('');
- const tr=done().map(q=>`<div class="trophy"><span class="cup px">★</span><span style="flex:1"><strong>${esc(q.title)}</strong><br><span class="muted">${esc(q.skill||'')} · ${q.tasks.length} étapes · ${esc(q.doneAt||'')}</span></span><button class="btn sm ghost" data-act="open" data-id="${q.id}">Voir</button></div>`).join('');
+ const sk=Object.entries(s.xp).filter(([,v])=>v>0).sort((m,n)=>n[1]-m[1]).map(([k,v])=>{const l=SK(v);return`<div class="skill"><div class="top">${ico(s.icons[k])}<strong>${esc(k)}</strong><span class="lv">niv. ${l.n}</span></div><div class="bar"><i style="width:${Math.round(100*l.into/l.need)}%"></i></div><span class="muted">${v} XP · encore ${l.left} XP pour le niveau ${l.n+1}</span></div>`}).join('');
+ const tr=done().map(q=>`<div class="trophy">${ico(q,dc(q.diff))}<span style="flex:1"><strong>${esc(q.title)}</strong><br><span class="muted">${DF[q.diff].l} · ${q.tasks.length} étapes · ${esc(q.doneAt||'')}</span></span><button class="btn sm ghost" data-act="open" data-id="${q.id}">Voir</button></div>`).join('');
  return`<div class="big"><span class="badge px">${h.n}</span><div style="flex:1"><h2 class="px" style="font-size:28px">Héros niveau ${h.n}</h2><div class="mini" style="width:100%;height:10px"><i style="width:${Math.round(100*h.into/h.need)}%"></i></div><small style="opacity:.85">${s.total} XP · encore ${h.left} XP avant le niveau ${h.n+1}</small></div></div>
  <div class="sec"><h3>Compétences</h3>${sk||'<p class="muted">Termine une étape pour gagner tes premiers XP.</p>'}</div>
  <div class="sec"><h3>Vitrine des trophées <span class="px">${done().length}</span></h3>${tr||'<p class="muted">Chaque quête terminée viendra s’exposer ici.</p>'}</div>
- <div class="sec"><h3>Barème</h3><table class="gains"><tr><td>Étape terminée</td><td>${XP.task} XP</td></tr><tr><td>Rendez-vous fait</td><td>${XP.ritual} XP</td></tr><tr><td>Quête terminée</td><td>${XP.questBase} XP + ${XP.questPerStep} par étape</td></tr><tr><td>Mode flemme (1 fois par jour)</td><td>${XP.flemme} XP</td></tr><tr><td>Préparatif fait</td><td>${XP.prereq} XP</td></tr></table>
- <p class="muted">Compétence : 80 XP pour le niveau 2, puis chaque niveau coûte 25 % de plus (niveau 5 vers 400 XP, niveau 10 vers 2 000 XP). Héros : 150 XP pour le niveau 2, puis +30 % à chaque niveau.</p></div>`}
+ <div class="sec"><h3>Barème</h3><table class="gains"><tr><td></td><td>Étape</td><td>Quête finie</td></tr>${DIFFS.map(d=>`<tr><td>${dLabel(d)}</td><td>${XP.step[d]} XP</td><td>${XP.quest[d]} XP</td></tr>`).join('')}</table>
+ <table class="gains" style="margin-top:10px"><tr><td>Rendez-vous fait</td><td>${XP.ritual} XP</td></tr><tr><td>Mode flemme (1 fois par jour)</td><td>${XP.flemme} XP</td></tr><tr><td>Préparatif fait</td><td>${XP.prereq} XP</td></tr></table>
+ <p class="muted">Compétence : 80 XP pour le niveau 2, puis chaque niveau coûte 25 % de plus (niveau 5 vers 400 XP, niveau 10 vers 2 000 XP). Héros : 150 XP pour le niveau 2, puis +30 % à chaque niveau. Sois honnête sur les couleurs : c’est toi que tu bats.</p></div>`}
 function vMore(){
  const p=P(),rs=all('ritual').sort((a,b)=>a.title.localeCompare(b.title)),ts=all('template').sort((a,b)=>a.title.localeCompare(b.title));
  const last=lsGet('bl-lastbackup');
  return`<div class="sec" style="margin-top:0"><h3>Rendez-vous et rituels <button class="btn sm" data-act="ritual-new">Ajouter</button></h3>
- ${rs.map(r=>`<button class="item" data-act="ritual-edit" data-id="${r.id}"><span class="t">${esc(r.title)}<small>${r.date?'Le '+esc(r.date):r.days.map(d=>DN[d]).join(', ')||'Aucun jour'}${r.skill?' · '+esc(r.skill):''}</small></span></button>`).join('')||'<p class="muted">Ajoute ton sport ici : il reviendra tout seul les jours choisis.</p>'}</div>
+ ${rs.map(r=>`<button class="item" data-act="ritual-edit" data-id="${r.id}">${ico(r)}<span class="t">${esc(r.title)}<small>${r.date?'Le '+esc(r.date):r.days.map(d=>DN[d]).join(', ')||'Aucun jour'}${r.skill?' · '+esc(r.skill):''}</small></span></button>`).join('')||'<p class="muted">Ajoute ton sport ici : il reviendra tout seul les jours choisis.</p>'}</div>
  <div class="sec"><h3>Modèles de quêtes <button class="btn sm" data-act="tpl-new">Ajouter</button></h3>
- ${ts.map(t=>`<button class="item" data-act="tpl-edit" data-id="${t.id}"><span class="dot" style="background:${EN[t.energy].c}"></span><span class="t">${esc(t.title)}<small>${t.tasks.length} étapes · ${t.buys.length+t.others.length} prérequis</small></span></button>`).join('')}
+ ${ts.map(t=>`<button class="item" data-act="tpl-edit" data-id="${t.id}">${ico(t,dc(t.diff))}<span class="t">${esc(t.title)}<small>${DF[t.diff].l} · ${t.tasks.length} étapes · ${t.buys.length+t.others.length} prérequis</small></span></button>`).join('')}
  ${ts.length?'':`<p class="muted">Aucun modèle pour l’instant.</p><button class="btn ghost" data-act="samples">Ajouter 5 modèles d’exemple</button>`}</div>
- <div class="sec"><h3>Objectif de la semaine</h3><div class="inline"><button class="btn ghost" data-act="goal" data-d="-1" aria-label="Moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center;align-self:center">${p.goal}</span><button class="btn ghost" data-act="goal" data-d="1" aria-label="Plus">+</button><span class="muted" style="align-self:center">sessions par semaine</span></div></div>
+ <div class="sec"><h3>Objectif de la semaine</h3><div class="inline"><button class="btn ghost" data-act="goal" data-d="-1" aria-label="Moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${p.goal}</span><button class="btn ghost" data-act="goal" data-d="1" aria-label="Plus">+</button><span class="muted">sessions par semaine</span></div></div>
  <div class="sec"><h3>Sauvegarde</h3><p class="muted">Tout est rangé sur ce téléphone, rien n’est envoyé ailleurs. Les mises à jour de l’appli ne touchent pas à tes données. Si tu désinstalles l’appli ou changes de téléphone, seule une copie de secours te permet de tout récupérer. ${last?'Dernière copie : '+esc(ymd(new Date(+last)))+'.':'Aucune copie pour l’instant.'}</p>
  <div class="row"><button class="btn" data-act="export">Exporter une copie</button><button class="btn ghost" data-act="import">Importer une copie</button></div></div>
  <p class="muted" style="margin-top:26px">BestLife ${APP_VERSION} · format de données v${SCHEMA}</p>`}
@@ -305,29 +364,34 @@ function vMore(){
 /* Fiches */
 function openSheet(kind,id){st.sheet={kind,id};st.confirm=false;$('#sheet').classList.add('open');renderSheet()}
 function closeSheet(){st.sheet=null;clearInterval(st.timer);st.timer=null;$('#sheet').classList.remove('open');render()}
-const hd=t=>`<div class="hd"><h2 style="font-size:24px">${t}</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>`;
+const hd=(t,icon)=>`<div class="hd">${icon||''}<h2 style="font-size:24px;flex:1">${t}</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>`;
 const skillList=`<datalist id="skills">${SKILLS.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
-const enSel=v=>`<select name="energy">${['haute','moyenne','basse'].map(e=>`<option value="${e}"${v===e?' selected':''}>${EN[e].l} (quand je suis ${EN[e].d})</option>`).join('')}</select>`;
-function stepRows(p,edit){const nx=p.tasks.find(t=>!t.done),bl=blocked(p);
- return p.tasks.map((t,i)=>`<div class="step${t.done?' done':''}${t===nx&&!bl?' next':''}"><input type="checkbox" data-act="task" data-id="${p.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait"><span class="t">${esc(t.title)}</span>${edit?`<button class="ib" data-act="mv" data-d="-1" data-id="${p.id}" data-sub="${t.id}" aria-label="Monter"${i?'':' disabled'}>↑</button><button class="ib" data-act="mv" data-d="1" data-id="${p.id}" data-sub="${t.id}" aria-label="Descendre"${i<p.tasks.length-1?'':' disabled'}>↓</button><button class="ib" data-act="task-del" data-id="${p.id}" data-sub="${t.id}" aria-label="Supprimer">×</button>`:''}</div>`).join('')}
+const diffPick=(name,v,id)=>`<div class="dp" role="radiogroup">${DIFFS.map(d=>`<label><input type="radio" name="${name}" value="${d}"${v===d?' checked':''}${id?` data-ch="diff" data-id="${id}"`:''}><span><i style="background:${dc(d)}"></i>${DF[d].l}</span></label>`).join('')}</div><p class="muted" style="margin:6px 0 0" data-dd>${DF[v]?DF[v].d:''}</p>`;
+const iconSel=(o)=>`<select data-ch="icon" data-id="${o.id}" aria-label="Icône"><option value="">Icône automatique (${IC[iconKey({skill:o.skill,title:o.title})].n})</option>${Object.entries(IC).map(([k,v])=>`<option value="${k}"${o.icon===k?' selected':''}>${v.n}</option>`).join('')}</select>`;
+const diffSel=(v)=>`<select name="diff" style="width:auto;flex:none" aria-label="Difficulté">${DIFFS.map(d=>`<option value="${d}"${v===d?' selected':''}>${DF[d].l}</option>`).join('')}</select>`;
+/* Liste d'étapes : en lecture (Aujourd'hui) on ne fait que cocher ; en édition on peut tout changer */
+function stepRows(o,mode){const nx=o.tasks.find(t=>!t.done),bl=o.kind==='project'&&blocked(o);
+ return o.tasks.map((t,i)=>`<div class="step${t.done?' done':''}${o.kind==='project'&&t===nx&&!bl?' next':''}">${o.kind==='project'?`<input type="checkbox" data-act="task" data-id="${o.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait">`:''}${mode==='edit'?`<button class="sd" data-act="sdiff" data-id="${o.id}" data-sub="${t.id}" style="background:${dc(t.diff)}" aria-label="Difficulté : ${DF[t.diff].l}, toucher pour changer"></button>`:`<span class="sd" style="background:${dc(t.diff)}" title="${DF[t.diff].l}"></span>`}<span class="t">${esc(t.title)}</span>${mode==='edit'?`<button class="ib" data-act="mv" data-d="-1" data-id="${o.id}" data-sub="${t.id}" aria-label="Monter"${i?'':' disabled'}>↑</button><button class="ib" data-act="mv" data-d="1" data-id="${o.id}" data-sub="${t.id}" aria-label="Descendre"${i<o.tasks.length-1?'':' disabled'}>↓</button><button class="ib" data-act="task-del" data-id="${o.id}" data-sub="${t.id}" aria-label="Supprimer">×</button>`:''}</div>`).join('')}
+const addStepForm=o=>`<form class="inline" data-form="addstep" data-id="${o.id}"><input name="title" placeholder="Nouvelle étape" required aria-label="Nouvelle étape">${diffSel(o.tasks.length?o.tasks[o.tasks.length-1].diff:'jaune')}<button class="btn">+</button></form><p class="muted" style="margin:6px 0 0">Touche le carré de couleur d’une étape pour changer sa difficulté.</p>`;
 function preRows(p,edit){return p.prereqs.map(x=>`<div class="step${x.done?' done':''}"><input type="checkbox" data-act="pre" data-id="${p.id}" data-sub="${x.id}"${x.done?' checked':''} aria-label="Fait"><span class="t">${esc(x.title)} <small class="muted">${x.type==='achat'?'achat':''}</small></span>${edit?`<button class="ib" data-act="pre-del" data-id="${p.id}" data-sub="${x.id}" aria-label="Supprimer">×</button>`:''}</div>`).join('')}
 function renderSheet(){
  const s=st.sheet;if(!s)return;const pn=$('#pn');let h='';
  if(s.kind==='check'){const p=st.items[s.id];if(!p){closeSheet();return}
-  h=hd(esc(p.title))+`<p class="muted">${pill(p.energy)}${p.skill?' · '+esc(p.skill):''}</p><div class="bar"><i style="width:${prog(p)}%"></i></div><p class="muted">${prog(p)} % · ${p.tasks.filter(t=>t.done).length}/${p.tasks.length} étapes</p>
-  ${p.prereqs.length?`<h3 style="margin:18px 0 8px">Prérequis</h3>${preRows(p,false)}`:''}
-  <h3 style="margin:18px 0 8px">Étapes</h3>${blocked(p)?`<div class="lock">Quête verrouillée : coche d’abord les prérequis.</div>`:''}${stepRows(p,false)||'<p class="muted">Aucune étape.</p>'}
+  h=hd(esc(p.title),ico(p,dc(p.diff)))+`<p class="muted" style="display:flex;align-items:center;gap:6px">${dLabel(p.diff)}${p.skill?' · '+esc(p.skill):''}</p><div class="bar"><i style="width:${prog(p)}%"></i></div><p class="muted">${prog(p)} % · ${p.tasks.filter(t=>t.done).length}/${p.tasks.length} étapes</p>
+  ${p.prereqs.length?`<h3 class="h3">Prérequis</h3>${preRows(p,false)}`:''}
+  <h3 class="h3">Étapes</h3>${blocked(p)?`<div class="lock">Quête verrouillée : coche d’abord les prérequis.</div>`:''}${stepRows(p,'read')||'<p class="muted">Aucune étape.</p>'}
   ${p.note?`<p class="muted">Note : ${esc(p.note)}</p>`:''}
   ${p.tasks.length&&p.tasks.every(t=>t.done)?`<div class="row"><button class="btn" data-act="finish" data-id="${p.id}" style="flex:1">Terminer la quête</button></div>`:''}
   <p class="muted" style="margin-top:16px">Pour modifier la quête, passe par l’onglet Quêtes.</p>`}
  else if(s.kind==='project'){const p=st.items[s.id];if(!p){closeSheet();return}const dn=p.status==='done';
-  h=`<div class="hd"><input data-ch="title" data-id="${p.id}" value="${esc(p.title)}" aria-label="Titre" style="font-weight:600;font-size:20px"><button class="x" data-act="close" aria-label="Fermer">×</button></div>
-  <div class="inline"><input data-ch="skill" data-id="${p.id}" list="skills" value="${esc(p.skill)}" placeholder="Domaine" aria-label="Domaine"><select data-ch="energy" data-id="${p.id}" aria-label="Énergie" style="width:auto;flex:none">${['haute','moyenne','basse'].map(e=>`<option value="${e}"${p.energy===e?' selected':''}>${EN[e].l}</option>`).join('')}</select></div>${skillList}
+  h=`<div class="hd">${ico(p,dc(p.diff))}<input data-ch="title" data-id="${p.id}" value="${esc(p.title)}" aria-label="Titre" style="font-weight:600;font-size:20px;flex:1"><button class="x" data-act="close" aria-label="Fermer">×</button></div>
+  <label class="f">Domaine<input data-ch="skill" data-id="${p.id}" list="skills" value="${esc(p.skill)}" placeholder="Ex. Peinture"></label>${skillList}
+  <label class="f">Icône${iconSel(p)}</label>
+  <label class="f">Difficulté de la quête</label>${diffPick('qd-'+p.id,p.diff,p.id)}
   <div class="bar"><i style="width:${prog(p)}%"></i></div><p class="muted">${prog(p)} % · ${p.tasks.filter(t=>t.done).length}/${p.tasks.length} étapes${dn?' · terminée le '+esc(p.doneAt):''}</p>
-  <h3 style="margin:18px 0 8px">Prérequis</h3>${preRows(p,true)}
-  <form class="inline" data-form="addpre" data-id="${p.id}"><input name="title" placeholder="Ex. acheter du vernis" required aria-label="Nouveau prérequis"><select name="type" style="width:auto" aria-label="Type"><option value="achat">Achat</option><option value="autre">Autre</option></select><button class="btn">+</button></form>
-  <h3 style="margin:18px 0 8px">Étapes, dans l’ordre</h3>${blocked(p)&&!dn?`<div class="lock">Quête verrouillée : remplis les prérequis pour cocher les étapes.</div>`:''}${stepRows(p,true)}
-  <form class="inline" data-form="addstep" data-id="${p.id}"><input name="title" placeholder="Nouvelle étape" required aria-label="Nouvelle étape"><button class="btn">+</button></form>
+  <h3 class="h3">Prérequis</h3>${preRows(p,true)}
+  <form class="inline" data-form="addpre" data-id="${p.id}"><input name="title" placeholder="Ex. acheter du vernis" required aria-label="Nouveau prérequis"><select name="type" style="width:auto;flex:none" aria-label="Type"><option value="achat">Achat</option><option value="autre">Autre</option></select><button class="btn">+</button></form>
+  <h3 class="h3">Étapes, dans l’ordre</h3>${blocked(p)&&!dn?`<div class="lock">Quête verrouillée : remplis les prérequis pour cocher les étapes.</div>`:''}${stepRows(p,'edit')}${addStepForm(p)}
   <label class="f">Note pour la prochaine fois<textarea data-ch="note" data-id="${p.id}" placeholder="Où en es-tu ? Quelle est la suite ?">${esc(p.note)}</textarea></label>
   <div class="row">${dn?`<button class="btn ghost" data-act="reopen" data-id="${p.id}">Rouvrir</button>`:`${p.status==='active'?`<button class="btn ghost" data-act="unfeat" data-id="${p.id}">Remettre dans le backlog</button>`:`<button class="btn" data-act="feat" data-id="${p.id}">Mettre en avant</button>`}${p.tasks.length&&p.tasks.every(t=>t.done)?`<button class="btn" data-act="finish" data-id="${p.id}">Terminer la quête</button>`:''}`}
   <button class="btn ghost" data-act="totpl" data-id="${p.id}">Sauver comme modèle</button>
@@ -335,25 +399,28 @@ function renderSheet(){
  else if(s.kind==='newq'){const ts=all('template');
   h=hd('Nouvelle quête')+`<form data-form="newq"><label class="f">Modèle<select name="tpl" data-ch="tplpick"><option value="">Aucun, je pars de zéro</option>${ts.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></label>
   <label class="f">Titre<input name="title" required placeholder="Ex. Peindre le capitaine"></label>
-  <label class="f">Domaine<input name="skill" list="skills" placeholder="Ex. Peinture"></label>${skillList}
-  <label class="f">Énergie demandée${enSel('moyenne')}</label>
-  <label class="check" style="margin-top:14px"><input type="checkbox" name="feat"${active().length>=3?' disabled':' checked'}><span>Mettre en avant tout de suite${active().length>=3?' (3 emplacements pris)':''}</span></label>
+  <label class="f">Domaine (choisit l’icône)<input name="skill" list="skills" placeholder="Ex. Peinture"></label>${skillList}
+  <label class="f">Difficulté de la quête</label>${diffPick('diff','jaune')}
+  <label class="check" style="margin-top:14px"><input type="checkbox" name="feat"${active().length>=3?' disabled':' checked'}><span class="t">Mettre en avant tout de suite${active().length>=3?' (3 emplacements pris)':''}</span></label>
   <div class="row"><button class="btn" style="flex:1">Créer la quête</button></div></form>`}
  else if(s.kind==='note'){const p=st.items[s.id];
   h=hd('Bien joué !')+`<p class="muted">Écris en une ligne la suite de « ${esc(p&&p.title)} » : demain tu reprendras sans réfléchir.</p><form data-form="note" data-id="${s.id}"><textarea name="note" placeholder="Ex. il reste le socle, peinture marron déjà sortie">${esc(p&&p.note)}</textarea><div class="row"><button class="btn" style="flex:1">Enregistrer</button><button type="button" class="btn ghost" data-act="close">Passer</button></div></form>`}
- else if(s.kind==='flemme'){const ok=q=>!blocked(q)&&q.tasks.some(t=>!t.done);const order={basse:0,moyenne:1,haute:2};const c=active().filter(ok).sort((a,b)=>order[a.energy]-order[b.energy])[0];
+ else if(s.kind==='flemme'){const c=active().map(q=>({q,n:nextOf(q)})).filter(x=>x.n.kind==='task').sort((x,y)=>rank(x.n.diff)-rank(y.n.diff))[0];
   const doneToday=(P().flemme||[]).some(f=>f.date===today());
-  h=hd('Juste 15 minutes')+(c?`<p>Une seule chose, déjà prête : <strong>${esc(c.tasks.find(t=>!t.done).title)}</strong><br><span class="muted">${esc(c.title)}</span></p>${c.note?`<p class="muted">Note : ${esc(c.note)}</p>`:''}
+  h=hd('Juste 15 minutes')+(c?`<p>Ton étape la plus simple, déjà prête :</p><div class="step">${ico(c.q,dc(c.q.diff))}<span class="t"><strong>${esc(c.n.x.title)}</strong><br><span class="muted">${esc(c.q.title)} · ${DF[c.n.diff].l}</span></span></div>${c.q.note?`<p class="muted">Note : ${esc(c.q.note)}</p>`:''}
   <div class="timer" id="clock">15:00</div><p class="muted" style="text-align:center">Tu as le droit d’arrêter quand le minuteur sonne. Ces 15 minutes comptent.</p>
-  <div class="row"><button class="btn" data-act="tstart" style="flex:1">Lancer le minuteur</button><button class="btn ghost" data-act="f15" data-id="${c.id}"${doneToday?' disabled':''}>${doneToday?'Déjà compté aujourd’hui':'J’ai fait mes 15 min'}</button><button class="btn ghost" data-act="fstep" data-id="${c.id}" data-sub="${c.tasks.find(t=>!t.done).id}">Étape terminée</button></div>`
+  <div class="row"><button class="btn" data-act="tstart" style="flex:1">Lancer le minuteur</button><button class="btn ghost" data-act="f15" data-id="${c.q.id}"${doneToday?' disabled':''}>${doneToday?'Déjà compté aujourd’hui':'J’ai fait mes 15 min'}</button><button class="btn ghost" data-act="fstep" data-id="${c.q.id}" data-sub="${c.n.x.id}">Étape terminée</button></div>`
   :`<p class="muted">Aucune étape prête dans tes quêtes en avant. Ce soir, repos sans culpabilité : c’est aussi ça, avancer.</p>`)}
- else if(s.kind==='template'){const t=st.items[s.id]||{title:'',skill:'',energy:'moyenne',tasks:[],buys:[],others:[]};
-  h=hd(s.id?'Modifier le modèle':'Nouveau modèle')+`<form data-form="tpl" data-id="${s.id||''}"><label class="f">Nom<input name="title" required value="${esc(t.title)}" placeholder="Ex. Peindre une figurine"></label>
-  <label class="f">Domaine<input name="skill" list="skills" value="${esc(t.skill)}"></label>${skillList}<label class="f">Énergie${enSel(t.energy)}</label>
-  <label class="f">Étapes, une par ligne<textarea name="tasks" rows="7">${esc(t.tasks.join('\n'))}</textarea></label>
-  <label class="f">Achats nécessaires, un par ligne<textarea name="buys">${esc(t.buys.join('\n'))}</textarea></label>
-  <label class="f">Autres prérequis, un par ligne<textarea name="others">${esc(t.others.join('\n'))}</textarea></label>
-  <div class="row"><button class="btn" style="flex:1">Enregistrer</button>${s.id?(st.confirm?`<button type="button" class="btn" style="background:#b3261e" data-act="tdel" data-id="${s.id}">Confirmer</button>`:`<button type="button" class="btn ghost" data-act="askdel">Supprimer</button>`):''}</div></form>`}
+ else if(s.kind==='template'){const t=st.items[s.id];if(!t){closeSheet();return}
+  h=`<div class="hd">${ico(t,dc(t.diff))}<input data-ch="title" data-id="${t.id}" value="${esc(t.title)}" aria-label="Nom du modèle" style="font-weight:600;font-size:20px;flex:1"><button class="x" data-act="close" aria-label="Fermer">×</button></div>
+  <p class="muted">Modèle : chaque quête créée avec lui reprend ses étapes et ses couleurs.</p>
+  <label class="f">Domaine<input data-ch="skill" data-id="${t.id}" list="skills" value="${esc(t.skill)}"></label>${skillList}
+  <label class="f">Icône${iconSel(t)}</label>
+  <label class="f">Difficulté de la quête</label>${diffPick('td-'+t.id,t.diff,t.id)}
+  <h3 class="h3">Étapes</h3>${stepRows(t,'edit')}${addStepForm(t)}
+  <label class="f">Achats nécessaires, un par ligne<textarea data-ch="buys" data-id="${t.id}">${esc(t.buys.join('\n'))}</textarea></label>
+  <label class="f">Autres prérequis, un par ligne<textarea data-ch="others" data-id="${t.id}">${esc(t.others.join('\n'))}</textarea></label>
+  <div class="row"><button class="btn" data-act="close" style="flex:1">Terminé</button>${st.confirm?`<button class="btn" style="background:#b3261e" data-act="tdel" data-id="${t.id}">Confirmer</button>`:`<button class="btn ghost" data-act="askdel">Supprimer</button>`}</div>`}
  else if(s.kind==='ritual'){const r=st.items[s.id]||{title:'',skill:'',days:[],date:''};
   h=hd(s.id?'Modifier le rendez-vous':'Nouveau rendez-vous')+`<form data-form="ritual" data-id="${s.id||''}"><label class="f">Nom<input name="title" required value="${esc(r.title)}" placeholder="Ex. Escalade"></label>
   <label class="f">Compétence qui gagne l’XP<input name="skill" list="skills" value="${esc(r.skill)}" placeholder="Par défaut, le nom du rendez-vous"></label>${skillList}
@@ -362,8 +429,8 @@ function renderSheet(){
   <div class="row"><button class="btn" style="flex:1">Enregistrer</button>${s.id?(st.confirm?`<button type="button" class="btn" style="background:#b3261e" data-act="rdel" data-id="${s.id}">Confirmer</button>`:`<button type="button" class="btn ghost" data-act="askdel">Supprimer</button>`):''}</div></form>`}
  else if(s.kind==='export'){
   h=hd('Copie de secours')+`<p class="muted">Le fichier contient toutes tes quêtes, modèles et rendez-vous. Range-le hors du téléphone (Drive, mail, ordinateur).</p><div class="row"><button class="btn" data-act="dl" style="flex:1">Enregistrer le fichier</button></div><p class="muted" style="margin-top:16px">Ou copie le texte :</p><textarea id="exp" rows="5" readonly>${esc(exportText())}</textarea><div class="row"><button class="btn ghost" data-act="copy">Copier le texte</button></div>`}
- else if(s.kind==='import'){h=hd('Importer une copie')+`<p class="muted">Choisis un fichier de sauvegarde ou colle son texte (une copie de l’ancienne version marche aussi). Les éléments avec le même identifiant sont remplacés, les autres sont gardés.</p><form data-form="import"><input type="file" id="impf" accept=".json,.txt,application/json,text/plain"><textarea name="text" id="impt" rows="6" placeholder="Ou colle ta copie ici" style="margin-top:8px"></textarea><div class="row"><button class="btn" style="flex:1">Importer</button></div></form>`}
- pn.innerHTML=h;
+ else if(s.kind==='import'){h=hd('Importer une copie')+`<p class="muted">Choisis un fichier de sauvegarde ou colle son texte (une copie d’une ancienne version marche aussi). Les éléments avec le même identifiant sont remplacés, les autres sont gardés.</p><form data-form="import"><input type="file" id="impf" accept=".json,.txt,application/json,text/plain"><textarea name="text" id="impt" rows="6" placeholder="Ou colle ta copie ici" style="margin-top:8px"></textarea><div class="row"><button class="btn" style="flex:1">Importer</button></div></form>`}
+ const sc=pn.scrollTop;pn.innerHTML=h;pn.scrollTop=sc;
 }
 function exportText(){return JSON.stringify({app:'BestLife',schema:SCHEMA,exportedAt:new Date().toISOString(),docs:Object.values(st.items)})}
 async function download(){
@@ -398,22 +465,23 @@ document.addEventListener('click',e=>{
  case'tdel':del(id);closeSheet();break;
  case'rdel':act(()=>del(id));closeSheet();break;
  case'pre-del':{const p=clone(st.items[id]);p.prereqs=p.prereqs.filter(x=>x.id!==sub);put(p);reS();break}
- case'task-del':{const p=clone(st.items[id]);p.tasks=p.tasks.filter(x=>x.id!==sub);put(p);reS();break}
+ case'task-del':{const p=clone(st.items[id]);act(()=>{p.tasks=p.tasks.filter(x=>x.id!==sub);put(p)});reS();break}
+ case'sdiff':{const p=clone(st.items[id]);const t=p.tasks.find(x=>x.id===sub);if(!t)break;act(()=>{t.diff=DIFFS[(rank(t.diff)+1)%4];put(p)});reS();break}
  case'mv':{const p=clone(st.items[id]);const i=p.tasks.findIndex(x=>x.id===sub),j=i+ +b.dataset.d;if(j<0||j>=p.tasks.length)break;[p.tasks[i],p.tasks[j]]=[p.tasks[j],p.tasks[i]];put(p);renderSheet();break}
- case'totpl':{const p=st.items[id];put({id:'t'+nid(),kind:'template',v:SCHEMA,title:p.title,skill:p.skill,energy:p.energy,tasks:p.tasks.map(t=>t.title),buys:p.prereqs.filter(x=>x.type==='achat').map(x=>x.title),others:p.prereqs.filter(x=>x.type!=='achat').map(x=>x.title)});toast('Modèle enregistré');break}
+ case'totpl':{const p=st.items[id];put({id:'t'+nid(),kind:'template',v:SCHEMA,title:p.title,skill:p.skill,icon:p.icon||'',diff:p.diff,tasks:p.tasks.map(t=>({id:nid(),title:t.title,diff:t.diff})),buys:p.prereqs.filter(x=>x.type==='achat').map(x=>x.title),others:p.prereqs.filter(x=>x.type!=='achat').map(x=>x.title)});toast('Modèle enregistré');break}
  case'ritual':toggleRitual(id);render();break;
  case'ritual-new':openSheet('ritual');break;
  case'ritual-edit':openSheet('ritual',id);break;
- case'tpl-new':openSheet('template');break;
+ case'tpl-new':{const t={id:'t'+nid(),kind:'template',v:SCHEMA,title:'Nouveau modèle',skill:'',icon:'',diff:'jaune',tasks:[],buys:[],others:[]};put(t);openSheet('template',t.id);break}
  case'tpl-edit':openSheet('template',id);break;
- case'samples':SAMPLES.forEach(t=>put({id:'t'+nid(),kind:'template',v:SCHEMA,...clone(t)}));toast('5 modèles ajoutés');render();break;
+ case'samples':SAMPLES.forEach(t=>{const c=clone(t);c.tasks=c.tasks.map(x=>({id:nid(),...x}));put({id:'t'+nid(),kind:'template',v:SCHEMA,icon:'',...c})});toast('5 modèles ajoutés');render();break;
  case'goal':{const p=clone(P());p.goal=Math.min(21,Math.max(1,p.goal+ +b.dataset.d));put(p);render();break}
  case'export':openSheet('export');break;
  case'import':openSheet('import');break;
  case'dl':download();break;
  case'copy':{const t=$('#exp');t.select();const ok=()=>{lsSet('bl-lastbackup',String(Date.now()));toast('Copié ! Colle-le dans une note ou un mail')};try{navigator.clipboard.writeText(t.value).then(ok,()=>toast('Texte sélectionné : copie-le à la main'))}catch(err){toast('Texte sélectionné : copie-le à la main')}break}
  case'tstart':{if(st.timer)break;let left=900;b.textContent='En cours…';st.timer=setInterval(()=>{left--;const c=$('#clock');if(c)c.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(st.timer);st.timer=null;toast('15 minutes faites !',1)}},1000);break}
- case'f15':{const p=st.items[id];if((P().flemme||[]).some(f=>f.date===today()))break;const pr=clone(P());act(()=>{pr.flemme=[...(pr.flemme||[]),{date:today(),skill:p.skill}].slice(-400);put(pr)});closeSheet();break}
+ case'f15':{const p=st.items[id];if((P().flemme||[]).some(f=>f.date===today()))break;const pr=clone(P());act(()=>{pr.flemme=[...(pr.flemme||[]),{date:today(),skill:p.skill||p.title}].slice(-400);put(pr)});closeSheet();break}
  case'fstep':if(toggleTask(id,sub)){clearInterval(st.timer);st.timer=null;openSheet('note',id)}break;
  }
 });
@@ -421,19 +489,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.sheet)closeSheet
 document.addEventListener('change',e=>{
  const el=e.target;
  if(el.id==='impf'&&el.files[0]){el.files[0].text().then(t=>{$('#impt').value=t})}
+ if(el.type==='radio'&&el.closest('.dp')&&!el.dataset.ch){const dd=el.closest('.dp').nextElementSibling;if(dd)dd.textContent=DF[el.value].d}
  const k=el.dataset.ch;if(!k)return;
- if(k==='tplpick'){const t=st.items[el.value],f=el.form;if(t){if(!f.elements.title.value)f.elements.title.value=t.title;f.elements.skill.value=t.skill;f.elements.energy.value=t.energy}return}
+ if(k==='tplpick'){const t=st.items[el.value],f=el.form;if(t){if(!f.elements.title.value)f.elements.title.value=t.title;f.elements.skill.value=t.skill;const r=f.querySelector(`input[name=diff][value="${t.diff}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}return}
  const p=clone(st.items[el.dataset.id]);if(!p)return;
- if(k==='title'){if(!el.value.trim())return;p.title=el.value.trim()}else p[k]=el.value;
- act(()=>put(p));render();
+ if(k==='title'){if(!el.value.trim())return;p.title=el.value.trim()}
+ else if(k==='buys'||k==='others')p[k]=el.value.split('\n').map(x=>x.trim()).filter(Boolean);
+ else p[k]=el.value;
+ act(()=>put(p));render();if(st.sheet&&k!=='note'&&k!=='buys'&&k!=='others')renderSheet();
 });
 const FORMS={
- idea(d,f){put(fromTemplate(null,d.title.trim(),'','moyenne'));f.reset();toast('Idée rangée dans le backlog');render()},
- newq(d,f){const p=fromTemplate(st.items[d.tpl],d.title.trim(),(d.skill||'').trim(),d.energy);if(f.elements.feat.checked&&active().length<3){p.status='active';p.activeAt=Date.now()}put(p);st.sheet={kind:'project',id:p.id};renderSheet();render()},
- addstep(d,f){const p=clone(st.items[f.dataset.id]);p.tasks.push({id:nid(),title:d.title.trim(),done:false});put(p);renderSheet();render();setTimeout(()=>{const i=$('form[data-form=addstep] input');i&&i.focus()},0)},
+ idea(d,f){put(fromTemplate(null,d.title.trim(),'','jaune'));f.reset();toast('Idée rangée dans le backlog');render()},
+ newq(d,f){const p=fromTemplate(st.items[d.tpl],d.title.trim(),(d.skill||'').trim(),d.diff||'jaune');if(f.elements.feat.checked&&active().length<3){p.status='active';p.activeAt=Date.now()}put(p);st.sheet={kind:'project',id:p.id};renderSheet();render()},
+ addstep(d,f){const p=clone(st.items[f.dataset.id]);p.tasks.push(p.kind==='project'?{id:nid(),title:d.title.trim(),diff:d.diff,done:false}:{id:nid(),title:d.title.trim(),diff:d.diff});put(p);renderSheet();render();setTimeout(()=>{const i=$('form[data-form=addstep] input');i&&i.focus()},0)},
  addpre(d,f){const p=clone(st.items[f.dataset.id]);p.prereqs.push({id:nid(),title:d.title.trim(),type:d.type,done:false});put(p);renderSheet();render()},
  note(d,f){const p=clone(st.items[f.dataset.id]);p.note=d.note.trim();put(p);closeSheet()},
- tpl(d,f){const L=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean);const i=f.dataset.id||'t'+nid();put({id:i,kind:'template',v:SCHEMA,title:d.title.trim(),skill:(d.skill||'').trim(),energy:d.energy,tasks:L(d.tasks),buys:L(d.buys),others:L(d.others)});closeSheet();toast('Modèle enregistré')},
  ritual(d,f){const i=f.dataset.id||'r'+nid(),old=st.items[i];const days=[...new FormData(f).getAll('day')].map(Number);if(!days.length&&!d.date){toast('Choisis des jours ou une date');return}
   act(()=>put({id:i,kind:'ritual',v:SCHEMA,title:d.title.trim(),skill:(d.skill||'').trim()||d.title.trim(),days:d.date?[]:days,date:d.date||'',doneDates:old?old.doneDates:[]}));closeSheet();toast('Rendez-vous enregistré')},
  import(d){let o;try{o=JSON.parse(d.text)}catch(e){toast('Ce texte n’est pas une copie valide');return}
