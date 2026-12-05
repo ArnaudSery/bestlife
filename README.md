@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **4.0**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **4.1**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -76,6 +76,14 @@ Une appli installée depuis le navigateur ne peut pas programmer de notification
 À refaire après avoir ajouté ou modifié des rendez-vous. Supprime d'abord les anciens rendez-vous BestLife du calendrier pour éviter les doublons.
 
 ---
+
+## Nouveautés de la 4.1
+
+- Jours du mois affichés 01, 02… 31. Pour un rendez-vous annuel, la liste des jours s'adapte au mois choisi (29 jours en février).
+- « Une fois par semaine, mois ou an » : on choisit la date de première apparition. La période se répète ensuite à partir de cette date.
+- Nouveau réglage dans Plus : le nombre de quêtes en avant (de 1 à 6). L'objectif de sessions par semaine est mieux expliqué.
+- Une quête sans étape (par exemple une idée notée en 10 secondes) se valide d'un seul « Fait ».
+- L'ordre des étapes se change en glissant la poignée ⠿ à droite de chaque étape.
 
 ## Nouveautés de la 4.0
 

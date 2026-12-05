@@ -139,6 +139,7 @@ nav button.on{color:var(--acc);font-weight:600}
 .step .t{flex:1}.step.done .t{text-decoration:line-through;color:var(--mute)}.step.next{outline:2px solid var(--acc)}
 .sd{width:28px;height:28px;border-radius:8px;border:0;flex:none;padding:0;cursor:pointer}
 span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
+.grip{width:36px;height:40px;display:grid;place-items:center;flex:none;touch-action:none;cursor:grab;color:var(--mute);border-radius:8px}.step.dragging{position:relative;z-index:5;box-shadow:0 10px 24px #0005;background:var(--bg);transition:none}.step.dragging .grip{cursor:grabbing;color:var(--acc)}
 .ib{width:34px;height:36px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;flex:none}
 .lock{background:#e5383b18;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:8px}
 .h3{margin:18px 0 8px;font-size:17px}
@@ -174,8 +175,8 @@ form[data-m=weekly] .m-weekly,form[data-m=monthly] .m-monthly,form[data-m=yearly
 <canvas id="fx" aria-hidden="true"></canvas>
 <script>
 {
-const APP_VERSION='4.0';
-const SCHEMA=4;
+const APP_VERSION='4.1';
+const SCHEMA=5;
 /* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
 const DIFFS=['vert','jaune','orange','rouge'];
 const DF={vert:{l:'Facile',c:'var(--d1)',d:'Facile et rapide : un gain express'},jaune:{l:'Moyen',c:'var(--d2)',d:'Rapide mais pas si facile, ou facile mais un peu long'},orange:{l:'Difficile',c:'var(--d3)',d:'Demande de l’effort et du temps'},rouge:{l:'Épique',c:'var(--d4)',d:'Long et dur : une grosse session'}};
@@ -237,8 +238,9 @@ function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return fa
 const dc=d=>DF[d]?DF[d].c:DF.jaune.c;
 
 const st={items:{},tab:lsGet('bl-tab')||'today',qtab:'active',sheet:null,confirm:false,timer:null,leaving:{},calSel:ymd(addDays(new Date(),1))};
-const DEFP=()=>({id:'profile',kind:'profile',v:SCHEMA,created:today(),goal:3,flemme:[],remind:'08:00'});
+const DEFP=()=>({id:'profile',kind:'profile',v:SCHEMA,created:today(),goal:3,slots:3,flemme:[],remind:'08:00'});
 const P=()=>st.items.profile||DEFP();
+const SL=()=>P().slots||3;
 const all=k=>Object.values(st.items).filter(o=>o.kind===k&&!o.draft);
 const active=()=>all('project').filter(p=>p.status==='active').sort((a,b)=>(a.activeAt||0)-(b.activeAt||0));
 const waiting=()=>all('project').filter(p=>p.status==='backlog').sort((a,b)=>(a.created||0)-(b.created||0));
@@ -269,6 +271,10 @@ function migrate(o){o=clone(o);const from=o.v||0;
   if(o.kind==='ritual'){o.mode=o.mode||(o.date?'once':'weekly');o.done=o.done||(o.doneDates||[]).map(d=>({k:d,on:d}));delete o.doneDates;o.mday=o.mday||1;o.ymd=o.ymd||'01-01';o.period=o.period||'week';o.days=o.days||[];o.date=o.date||''}
   if(o.kind==='profile')o.remind=o.remind||'08:00';
  }
+ if(from<5){ /* v5 : nombre de quêtes en avant réglable ; les rendez-vous « une fois par période » ont une date de départ */
+  if(o.kind==='profile')o.slots=o.slots||3;
+  if(o.kind==='ritual'){o.start=o.start||(o.mode==='period'?calStart(o.period,new Date()):'')}
+ }
  o.v=SCHEMA;return o}
 
 /* Stockage : uniquement sur ce téléphone */
@@ -278,25 +284,30 @@ function del(id){delete st.items[id];save()}
 function load(){let arr=[];try{arr=JSON.parse(lsGet('bl-data')||'[]')}catch(e){}st.items={};arr.forEach(d=>{if(d&&d.id&&!d.draft)st.items[d.id]=migrate(d)});if(!st.items.profile)st.items.profile=DEFP();save()}
 
 /* Rendez-vous : quand ont-ils lieu ? */
-function pStart(per,d){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(per==='week')t.setDate(t.getDate()-((t.getDay()+6)%7));else if(per==='month')t.setDate(1);else t.setMonth(0,1);return ymd(t)}
+function calStart(per,d){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(per==='week')t.setDate(t.getDate()-((t.getDay()+6)%7));else if(per==='month')t.setDate(1);else t.setMonth(0,1);return ymd(t)}
+function monthAdd(a,m){const y=a.getFullYear(),mo=a.getMonth()+m,last=new Date(y,mo+1,0).getDate();return new Date(y,mo,Math.min(a.getDate(),last))}
+/* Début de la période (semaine, mois ou année comptés à partir de la date de départ) qui contient le jour d */
+function perStart(r,d){const a=pYmd(r.start||today()),t=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(t<a)return null;
+ if(r.period==='week')return ymd(addDays(a,7*Math.floor(Math.round((t-a)/864e5)/7)));
+ const step=r.period==='month'?1:12;let m=(t.getFullYear()-a.getFullYear())*12+t.getMonth()-a.getMonth();m=Math.floor(m/step)*step;let c=monthAdd(a,m);if(c>t)c=monthAdd(a,m-step);return ymd(c)}
 function occurs(r,d){
  switch(r.mode){
  case'weekly':return r.days.includes(d.getDay());
  case'monthly':{const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()===(r.mday==='last'?last:Math.min(+r.mday,last))}
  case'yearly':{const[mm,dd]=r.ymd.split('-').map(Number);if(d.getMonth()+1!==mm)return false;return d.getDate()===Math.min(dd,new Date(d.getFullYear(),mm,0).getDate())}
  case'once':return r.date===ymd(d);
- case'period':return pStart(r.period,d)===ymd(d);
+ case'period':return perStart(r,d)===ymd(d);
  }return false}
 const doneRec=(r,k)=>r.done.find(x=>x.k===k);
 function todayState(r){const t=new Date(),ts=today();
- if(r.mode==='period'){const k=pStart(r.period,t),rec=doneRec(r,k);if(rec&&rec.on!==ts)return null;return{k,lab:PER[r.period].now}}
+ if(r.mode==='period'){const k=perStart(r,t);if(!k)return null;const rec=doneRec(r,k);if(rec&&rec.on!==ts)return null;return{k,lab:PER[r.period].now}}
  if(r.mode==='once'){if(r.date===ts)return{k:ts};if(r.date&&r.date<ts&&!doneRec(r,r.date))return{k:r.date,lab:'en retard'};return null}
  return occurs(r,t)?{k:ts}:null}
 function describe(r){
  if(r.mode==='weekly')return r.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DN[d]).join(', ')||'Aucun jour';
  if(r.mode==='monthly')return r.mday==='last'?'Le dernier jour de chaque mois':`Le ${+r.mday===1?'1er':r.mday} de chaque mois`;
  if(r.mode==='yearly'){const[m,d]=r.ymd.split('-').map(Number);return`Chaque année le ${d===1?'1er':d} ${MONTHS[m-1]}`}
- if(r.mode==='period')return PER[r.period].l+', le jour que je veux';
+ if(r.mode==='period')return PER[r.period].l+(r.start?', à partir du '+fmt(r.start):'');
  return r.date?'Le '+fmt(r.date):'Sans date'}
 function firstOcc(r){const t=new Date();for(let i=0;i<400;i++){const d=addDays(t,i);if(occurs(r,d))return ymd(d)}return null}
 
@@ -304,7 +315,7 @@ function firstOcc(r){const t=new Date();for(let i=0;i<400;i++){const d=addDays(t
 function stats(){
  const xp={},weeks={},icons={};
  const add=(o,n,d,sess)=>{const sk=o.skill||o.title||'Divers';if(!icons[sk])icons[sk]=o;xp[sk]=(xp[sk]||0)+n;if(sess&&d){const k=wk(pYmd(d));weeks[k]=(weeks[k]||0)+1}};
- all('project').forEach(p=>{p.tasks.forEach(t=>t.done&&add(p,XP.step[t.diff]||10,t.doneAt,1));p.prereqs.forEach(x=>x.done&&add(p,XP.prereq));if(p.status==='done')add(p,XP.quest[p.diff]||20)});
+ all('project').forEach(p=>{p.tasks.forEach(t=>t.done&&add(p,XP.step[t.diff]||10,t.doneAt,1));p.prereqs.forEach(x=>x.done&&add(p,XP.prereq));if(p.status==='done'){add(p,XP.quest[p.diff]||20);if(!p.tasks.length)add(p,XP.step[p.diff]||10,p.doneAt,1)}});
  all('ritual').forEach(r=>r.done.forEach(x=>add(r,XP.ritual,x.on,1)));
  (P().flemme||[]).forEach(f=>add({skill:f.skill||'Divers'},XP.flemme,f.date,1));
  return{xp,weeks,icons,total:Object.values(xp).reduce((a,b)=>a+b,0)}}
@@ -340,7 +351,7 @@ const fx=(()=>{const c=$('#fx'),g=c.getContext('2d');let ps=[],run=false;const r
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
 
 /* Ce qui reste à faire ensuite, et sa difficulté (pour trier « Ce soir ») */
-function nextOf(q){const pre=q.prereqs.find(x=>!x.done);if(pre)return{kind:'pre',x:pre,diff:'vert'};const t=q.tasks.find(x=>!x.done);if(t)return{kind:'task',x:t,diff:t.diff};return{kind:q.tasks.length?'finish':'empty',diff:q.tasks.length?'vert':'rouge'}}
+function nextOf(q){const pre=q.prereqs.find(x=>!x.done);if(pre)return{kind:'pre',x:pre,diff:'vert'};const t=q.tasks.find(x=>!x.done);if(t)return{kind:'task',x:t,diff:t.diff};return q.tasks.length?{kind:'finish',diff:'vert'}:{kind:'single',diff:q.diff}}
 const rank=d=>Math.max(0,DIFFS.indexOf(d));
 
 /* Actions */
@@ -356,8 +367,8 @@ function toggleTask(pid,tid,el){const p=clone(st.items[pid]);const t=p&&p.tasks.
  return willDone?'done':'undone'}
 function togglePre(pid,xid,el){const p=clone(st.items[pid]);const x=p&&p.prereqs.find(y=>y.id===xid);if(!x)return;const on=!x.done;act(()=>{x.done=on;x.doneAt=on?today():null;put(p)});if(on&&el){fx.at(el,22);buzz()}}
 function finish(pid){const p=clone(st.items[pid]);const res=act(()=>{p.status='done';p.doneAt=today();put(p)},true);st.leaving[pid]={r:0};setTimeout(()=>{delete st.leaving[pid];render()},1450);celebrateQuest(res)}
-function feature(pid,on){const p=clone(st.items[pid]);if(on&&active().length>=3){toast('3 quêtes en avant maximum : termines-en une d’abord');return}p.status=on?'active':'backlog';p.activeAt=Date.now();put(p)}
-function autofill(){const free=3-active().length;if(free<=0){toast('Tes 3 emplacements sont pris');return}
+function feature(pid,on){const p=clone(st.items[pid]);if(on&&active().length>=SL()){toast(SL()+' quêtes en avant maximum : termines-en une ou change ce nombre dans Plus');return}p.status=on?'active':'backlog';p.activeAt=Date.now();put(p)}
+function autofill(){const free=SL()-active().length;if(free<=0){toast('Tous tes emplacements sont pris');return}
  const pool=waiting().filter(p=>!p.tasks.length||p.tasks.some(t=>!t.done));
  if(!pool.length){toast('Aucune quête en attente : ajoutes-en');return}
  const groups=[['vert'],['jaune'],['orange','rouge']];const pick=[];
@@ -399,10 +410,10 @@ function vToday(s){
   else if(n.kind==='pre')inner=`<div class="nextstep"><span class="t"><small>À préparer d’abord</small>${esc(n.x.title)}</span><button class="btn light" data-act="pre" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></div>`;
   else if(n.kind==='task')inner=`<div class="nextstep"><span class="t"><small>${dLabel(n.diff)} · prochaine étape</small>${esc(n.x.title)}</span><button class="btn light" data-act="donenext" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></div>`;
   else if(n.kind==='finish')inner=`<div class="nextstep"><span class="t">Toutes les étapes sont faites</span><button class="btn light" data-act="finish" data-id="${q.id}">Terminer</button></div>`;
-  else inner=`<p class="note">Cette quête n’a pas encore d’étapes : ajoute-les depuis l’onglet Quêtes.</p>`;
-  const easy=!lv&&live.length>1&&live[0].q===q&&n.kind!=='empty';
-  return`<div class="qc${lv?' leave':''}">${lv?'<div class="stamp">Quête terminée !<small>Direction la vitrine des trophées</small></div>':''}${easy?'<span class="easiest">Le plus simple</span>':''}<button class="qhead" data-act="check" data-id="${q.id}">${ico(q,dc(q.diff))}<span class="b"><h2>${esc(q.title)}</h2><span class="meta">${DF[q.diff].l}${q.skill?' · '+esc(q.skill):''} · ${q.tasks.filter(t=>t.done).length}/${q.tasks.length} étapes</span></span><span class="px pc">${prog(q)}%</span></button><span class="bar"><i style="width:${prog(q)}%"></i></span>${inner}${q.note&&!lv?`<p class="note">Note : ${esc(q.note)}</p>`:''}</div>`}).join('');
- const slots=Array.from({length:Math.max(0,3-active().length-Object.keys(st.leaving).length)},()=>`<div class="slot"><span class="muted">Emplacement libre</span><span class="row" style="margin:0"><button class="btn sm ghost" data-act="tab" data-tab="quests" data-q="backlog">Choisir</button><button class="btn sm" data-act="autofill">L’appli choisit</button></span></div>`).join('');
+  else inner=`<div class="nextstep"><span class="t"><small>${dLabel(q.diff)} · quête sans étape</small>Coche-la quand c’est fait</span><button class="btn light" data-act="finish" data-id="${q.id}">Fait</button></div>`;
+  const easy=!lv&&live.length>1&&live[0].q===q;
+  return`<div class="qc${lv?' leave':''}">${lv?'<div class="stamp">Quête terminée !<small>Direction la vitrine des trophées</small></div>':''}${easy?'<span class="easiest">Le plus simple</span>':''}<button class="qhead" data-act="check" data-id="${q.id}">${ico(q,dc(q.diff))}<span class="b"><h2>${esc(q.title)}</h2><span class="meta">${DF[q.diff].l}${q.skill?' · '+esc(q.skill):''} · ${q.tasks.length?q.tasks.filter(t=>t.done).length+'/'+q.tasks.length+' étapes':'sans étape'}</span></span><span class="px pc">${q.tasks.length?prog(q)+'%':''}</span></button><span class="bar"><i style="width:${prog(q)}%"></i></span>${inner}${q.note&&!lv?`<p class="note">Note : ${esc(q.note)}</p>`:''}</div>`}).join('');
+ const slots=Array.from({length:Math.max(0,SL()-active().length-Object.keys(st.leaving).length)},()=>`<div class="slot"><span class="muted">Emplacement libre</span><span class="row" style="margin:0"><button class="btn sm ghost" data-act="tab" data-tab="quests" data-q="backlog">Choisir</button><button class="btn sm" data-act="autofill">L’appli choisit</button></span></div>`).join('');
  const rit=all('ritual').map(r=>({r,s:todayState(r)})).filter(x=>x.s).sort((x,y)=>x.r.title.localeCompare(y.r.title));
  const ritH=rit.map(({r,s})=>{const d=!!doneRec(r,s.k);return`<label class="check${d?' done':''}"><input type="checkbox" data-act="ritual" data-id="${r.id}" data-k="${s.k}"${d?' checked':''}>${ico(r)}<span class="t">${esc(r.title)}${s.lab?` <small class="muted">(${s.lab})</small>`:''}</span></label>`}).join('');
  return ban+`<h2 style="font-size:28px;margin-bottom:8px">Ce soir</h2>${a.length?legend():''}${cards}${slots}
@@ -415,7 +426,7 @@ function vQuests(){
  const item=p=>`<button class="item" data-act="open" data-id="${p.id}">${ico(p,dc(p.diff))}<span class="t">${esc(p.title)}<small>${DF[p.diff].l} · ${esc(p.skill||'Sans domaine')} · ${p.tasks.filter(t=>t.done).length}/${p.tasks.length} étapes${blocked(p)?' · verrouillée':''}</small></span><span class="pc">${p.status==='done'?'★':prog(p)+'%'}</span></button>`;
  return`<div class="seg">${[['active','En avant'],['backlog','En attente'],['done','Terminées']].map(([k,l])=>`<button data-act="qtab" data-q="${k}" class="${st.qtab===k?'on':''}">${l}</button>`).join('')}</div>
  <form class="inline" data-form="idea" style="margin-top:14px"><input name="title" placeholder="Une idée ? Note-la en 10 secondes" aria-label="Idée rapide" required><button class="btn">Ajouter</button></form>
- <div class="row"><button class="btn ghost" data-act="newq" style="flex:1">Nouvelle quête détaillée</button>${st.qtab==='active'&&active().length<3?`<button class="btn" data-act="autofill">L’appli choisit</button>`:''}</div>
+ <div class="row"><button class="btn ghost" data-act="newq" style="flex:1">Nouvelle quête détaillée</button>${st.qtab==='active'&&active().length<SL()?`<button class="btn" data-act="autofill">L’appli choisit</button>`:''}</div>
  <div class="sec">${L.length?L.map(item).join(''):`<p class="muted">${{active:'Aucune quête en avant. Choisis-en dans « En attente ».',backlog:'Aucune quête en attente. Note tes idées ci-dessus.',done:'Pas encore de trophée. Le premier arrive vite !'}[st.qtab]}</p>`}</div>`}
 function vShop(){
  const ps=all('project').filter(p=>p.status!=='done'&&p.prereqs.some(x=>!x.done));
@@ -442,8 +453,10 @@ function vMore(){
  <div class="sec"><h3>Modèles de quêtes <button class="btn sm" data-act="tpl-new">Ajouter</button></h3>
  ${ts.map(t=>`<button class="item" data-act="tpl-edit" data-id="${t.id}">${ico(t,dc(t.diff))}<span class="t">${esc(t.title)}<small>${DF[t.diff].l} · ${t.tasks.length} étapes · ${t.buys.length+t.others.length} prérequis</small></span></button>`).join('')}
  ${ts.length?'':`<p class="muted">Aucun modèle pour l’instant.</p><button class="btn ghost" data-act="samples">Ajouter 5 modèles d’exemple</button>`}</div>
- <div class="sec"><h3>Objectif de la semaine</h3><div class="inline"><button class="btn ghost" data-act="goal" data-d="-1" aria-label="Moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${p.goal}</span><button class="btn ghost" data-act="goal" data-d="1" aria-label="Plus">+</button><span class="muted">sessions par semaine</span></div></div>
- <div class="sec"><h3>Sauvegarde</h3><p class="muted">Tout est rangé sur ce téléphone, rien n’est envoyé ailleurs. Les mises à jour de l’appli ne touchent pas à tes données. Si tu désinstalles l’appli ou changes de téléphone, seule une copie de secours te permet de tout récupérer. ${last?'Dernière copie : '+esc(fmt(ymd(new Date(+last))))+'.':'Aucune copie pour l’instant.'}</p>
+ <div class="sec"><h3>Réglages</h3>
+ <div class="skill"><strong>Quêtes en avant</strong><p class="muted" style="margin:2px 0 8px">Le nombre de quêtes affichées dans « Ce soir ». Enregistré dès que tu touches + ou −.</p><div class="inline"><button class="btn ghost" data-act="slots" data-d="-1" aria-label="Une quête de moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${SL()}</span><button class="btn ghost" data-act="slots" data-d="1" aria-label="Une quête de plus">+</button></div></div>
+ <div class="skill"><strong>Objectif de sessions par semaine</strong><p class="muted" style="margin:2px 0 8px">Une session = une étape, un rendez-vous ou 15 minutes de mode flemme. Sert à calculer ta série.</p><div class="inline"><button class="btn ghost" data-act="goal" data-d="-1" aria-label="Moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${p.goal}</span><button class="btn ghost" data-act="goal" data-d="1" aria-label="Plus">+</button></div></div></div>
+ <div class="sec"><h3>Copie de secours</h3><p class="muted">Tout est rangé sur ce téléphone, rien n’est envoyé ailleurs. Les mises à jour de l’appli ne touchent pas à tes données. Si tu désinstalles l’appli ou changes de téléphone, seule une copie de secours te permet de tout récupérer. ${last?'Dernière copie : '+esc(fmt(ymd(new Date(+last))))+'.':'Aucune copie pour l’instant.'}</p>
  <div class="row"><button class="btn" data-act="export">Exporter une copie</button><button class="btn ghost" data-act="import">Importer une copie</button></div></div>
  <p class="muted" style="margin-top:26px">BestLife ${APP_VERSION} · format de données v${SCHEMA}</p>`}
 
@@ -460,9 +473,22 @@ const diffPick=(name,v,id)=>`<div class="dp" role="radiogroup">${DIFFS.map(d=>`<
 const iconSel=(o)=>`<select data-ch="icon" data-id="${o.id}" aria-label="Icône"><option value="">Icône automatique (${IC[iconKey({skill:o.skill,title:o.title})].n})</option>${Object.entries(IC).map(([k,v])=>`<option value="${k}"${o.icon===k?' selected':''}>${v.n}</option>`).join('')}</select>`;
 const diffSel=(v)=>`<select name="diff" style="width:auto;flex:none" aria-label="Difficulté">${DIFFS.map(d=>`<option value="${d}"${v===d?' selected':''}>${DF[d].l}</option>`).join('')}</select>`;
 /* Liste d'étapes : en lecture (Aujourd'hui) on ne fait que cocher ; en édition on peut tout changer */
+const GRIP='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function stepRows(o,mode){const isP=o.kind==='project'&&!o.draft,nx=o.tasks.find(t=>!t.done),bl=isP&&blocked(o);
- return o.tasks.map((t,i)=>`<div class="step${t.done?' done':''}${isP&&t===nx&&!bl?' next':''}">${isP?`<input type="checkbox" data-act="task" data-id="${o.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait">`:''}${mode==='edit'?`<button class="sd" data-act="sdiff" data-id="${o.id}" data-sub="${t.id}" style="background:${dc(t.diff)}" aria-label="Difficulté : ${DF[t.diff].l}, toucher pour changer"></button>`:`<span class="sd" style="background:${dc(t.diff)}" title="${DF[t.diff].l}"></span>`}<span class="t">${esc(t.title)}</span>${mode==='edit'?`<button class="ib" data-act="mv" data-d="-1" data-id="${o.id}" data-sub="${t.id}" aria-label="Monter"${i?'':' disabled'}>↑</button><button class="ib" data-act="mv" data-d="1" data-id="${o.id}" data-sub="${t.id}" aria-label="Descendre"${i<o.tasks.length-1?'':' disabled'}>↓</button><button class="ib" data-act="task-del" data-id="${o.id}" data-sub="${t.id}" aria-label="Supprimer">×</button>`:''}</div>`).join('')}
-const addStepForm=o=>`<form class="inline" data-form="addstep" data-id="${o.id}"><input name="title" placeholder="Nouvelle étape" required aria-label="Nouvelle étape">${diffSel(o.tasks.length?o.tasks[o.tasks.length-1].diff:'jaune')}<button class="btn" aria-label="Ajouter l’étape">+</button></form><p class="muted" style="margin:6px 0 0">Touche le carré de couleur d’une étape pour changer sa difficulté.</p>`;
+ return`<div class="steps" data-id="${o.id}">`+o.tasks.map((t,i)=>`<div data-tid="${t.id}" class="step${t.done?' done':''}${isP&&t===nx&&!bl?' next':''}">${isP?`<input type="checkbox" data-act="task" data-id="${o.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait">`:''}${mode==='edit'?`<button class="sd" data-act="sdiff" data-id="${o.id}" data-sub="${t.id}" style="background:${dc(t.diff)}" aria-label="Difficulté : ${DF[t.diff].l}, toucher pour changer"></button>`:`<span class="sd" style="background:${dc(t.diff)}" title="${DF[t.diff].l}"></span>`}<span class="t">${esc(t.title)}</span>${mode==='edit'?`<button class="ib" data-act="task-del" data-id="${o.id}" data-sub="${t.id}" aria-label="Supprimer">×</button><span class="grip" aria-label="Maintenir et glisser pour déplacer">${GRIP}</span>`:''}</div>`).join('')+'</div>'}
+/* Glisser-déposer des étapes : on attrape la poignée à droite (marche au doigt et à la souris) */
+let drag=null;
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const row=g.closest('.step');drag={row,box:row.parentElement,y:e.clientY};row.classList.add('dragging');try{g.setPointerCapture(e.pointerId)}catch(err){}buzz()});
+document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const row=drag.row;let dy=e.clientY-drag.y;
+ const nx=row.nextElementSibling,pv=row.previousElementSibling,top=row.offsetTop;
+ if(nx&&dy>nx.offsetHeight/2){drag.box.insertBefore(nx,row);drag.y+=row.offsetTop-top}
+ else if(pv&&dy<-pv.offsetHeight/2){drag.box.insertBefore(row,pv);drag.y+=row.offsetTop-top}
+ row.style.transform=`translateY(${e.clientY-drag.y}px)`},{passive:false});
+function endDrag(){if(!drag)return;const{row,box}=drag;drag=null;row.style.transform='';row.classList.remove('dragging');
+ const p=clone(st.items[box.dataset.id]);if(!p)return;const order=[...box.children].map(r=>r.dataset.tid);
+ const nt=order.map(id=>p.tasks.find(t=>t.id===id)).filter(Boolean);if(nt.length===p.tasks.length&&nt.some((t,i)=>t!==p.tasks[i])){p.tasks=nt;put(p);render()}renderSheet()}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+const addStepForm=o=>`<form class="inline" data-form="addstep" data-id="${o.id}"><input name="title" placeholder="Nouvelle étape" required aria-label="Nouvelle étape">${diffSel(o.tasks.length?o.tasks[o.tasks.length-1].diff:'jaune')}<button class="btn" aria-label="Ajouter l’étape">+</button></form><p class="muted" style="margin:6px 0 0">Touche le carré de couleur pour changer la difficulté, et glisse la poignée à droite pour changer l’ordre.</p>`;
 function preRows(p,edit){return p.prereqs.map(x=>`<div class="step${x.done?' done':''}">${p.draft?'':`<input type="checkbox" data-act="pre" data-id="${p.id}" data-sub="${x.id}"${x.done?' checked':''} aria-label="Fait">`}<span class="t">${esc(x.title)} <small class="muted">${x.type==='achat'?'achat':''}</small></span>${edit?`<button class="ib" data-act="pre-del" data-id="${p.id}" data-sub="${x.id}" aria-label="Supprimer">×</button>`:''}</div>`).join('')}
 function renderSheet(){
  const s=st.sheet;if(!s)return;const pn=$('#pn');let h='';
@@ -471,6 +497,7 @@ function renderSheet(){
   ${p.prereqs.length?`<h3 class="h3">Prérequis</h3>${preRows(p,false)}`:''}
   <h3 class="h3">Étapes</h3>${blocked(p)?`<div class="lock">Quête verrouillée : coche d’abord les prérequis.</div>`:''}${stepRows(p,'read')||'<p class="muted">Aucune étape.</p>'}
   ${p.note?`<p class="muted">Note : ${esc(p.note)}</p>`:''}
+  ${!p.tasks.length&&p.status!=='done'&&!blocked(p)?`<div class="row"><button class="btn" data-act="finish" data-id="${p.id}" style="flex:1">Valider la quête</button></div>`:''}
   <p class="muted" style="margin-top:16px">La quête se termine toute seule quand la dernière étape est cochée. Pour la modifier, passe par l’onglet Quêtes.</p>`}
  else if(s.kind==='project'){const p=st.items[s.id];if(!p){closeSheet();return}const dn=p.status==='done',cr=!!s.creating;
   const ts=all('template');
@@ -484,8 +511,8 @@ function renderSheet(){
   <form class="inline" data-form="addpre" data-id="${p.id}"><input name="title" placeholder="Ex. acheter du vernis" required aria-label="Nouveau prérequis"><select name="type" style="width:auto;flex:none" aria-label="Type"><option value="achat">Achat</option><option value="autre">Autre</option></select><button class="btn" aria-label="Ajouter le prérequis">+</button></form>
   <h3 class="h3">Étapes, dans l’ordre</h3>${blocked(p)&&!dn&&!cr?`<div class="lock">Quête verrouillée : remplis les prérequis pour cocher les étapes.</div>`:''}${stepRows(p,'edit')}${addStepForm(p)}
   <label class="f">Note pour la prochaine fois<textarea data-ch="note" data-id="${p.id}" placeholder="Où en es-tu ? Quelle est la suite ?">${esc(p.note)}</textarea></label>
-  ${cr?`<div class="save-row"><label class="check"><input type="checkbox" data-ch="featnew"${s.feat?' checked':''}${active().length>=3?' disabled':''}><span class="t">Mettre en avant tout de suite${active().length>=3?' (3 emplacements pris)':''}</span></label><div class="row" style="margin-top:6px"><button class="btn" data-act="saveq" data-id="${p.id}" style="flex:1">Sauvegarder la quête</button><button class="btn ghost" data-act="close">Annuler</button></div></div>`
-  :`<div class="row">${dn?`<button class="btn ghost" data-act="reopen" data-id="${p.id}">Rouvrir</button>`:`${p.status==='active'?`<button class="btn ghost" data-act="unfeat" data-id="${p.id}">Remettre en attente</button>`:`<button class="btn" data-act="feat" data-id="${p.id}">Mettre en avant</button>`}${p.tasks.length&&p.tasks.every(t=>t.done)?`<button class="btn" data-act="finish" data-id="${p.id}">Terminer la quête</button>`:''}`}
+  ${cr?`<div class="save-row"><label class="check"><input type="checkbox" data-ch="featnew"${s.feat?' checked':''}${active().length>=SL()?' disabled':''}><span class="t">Mettre en avant tout de suite${active().length>=SL()?' (tous les emplacements sont pris)':''}</span></label><div class="row" style="margin-top:6px"><button class="btn" data-act="saveq" data-id="${p.id}" style="flex:1">Sauvegarder la quête</button><button class="btn ghost" data-act="close">Annuler</button></div></div>`
+  :`<div class="row">${dn?`<button class="btn ghost" data-act="reopen" data-id="${p.id}">Rouvrir</button>`:`${p.status==='active'?`<button class="btn ghost" data-act="unfeat" data-id="${p.id}">Remettre en attente</button>`:`<button class="btn" data-act="feat" data-id="${p.id}">Mettre en avant</button>`}${p.tasks.every(t=>t.done)&&!blocked(p)?`<button class="btn" data-act="finish" data-id="${p.id}">${p.tasks.length?'Terminer la quête':'Valider la quête'}</button>`:''}`}
   <button class="btn ghost" data-act="totpl" data-id="${p.id}">Sauver comme modèle</button>
   ${st.confirm?`<button class="btn" data-act="pdel" data-id="${p.id}" style="background:#b3261e">Confirmer la suppression</button>`:`<button class="btn ghost" data-act="askdel">Supprimer</button>`}</div>`}`}
  else if(s.kind==='note'){const p=st.items[s.id];
@@ -507,15 +534,15 @@ function renderSheet(){
   <label class="f">Autres prérequis, un par ligne<textarea data-ch="others" data-id="${t.id}">${esc(t.others.join('\n'))}</textarea></label>
   ${cr?`<div class="save-row"><div class="row" style="margin:0"><button class="btn" data-act="savet" data-id="${t.id}" style="flex:1">Sauvegarder le modèle</button><button class="btn ghost" data-act="close">Annuler</button></div></div>`
   :`<div class="row"><button class="btn" data-act="close" style="flex:1">Terminé</button>${st.confirm?`<button class="btn" style="background:#b3261e" data-act="tdel" data-id="${t.id}">Confirmer</button>`:`<button class="btn ghost" data-act="askdel">Supprimer</button>`}</div>`}`}
- else if(s.kind==='ritual'){const r=st.items[s.id]||{title:'',skill:'',mode:'weekly',days:[],mday:1,ymd:'01-01',period:'week',date:''};const[ym,yd]=r.ymd.split('-').map(Number);
-  const opt=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${l}</option>`;
+ else if(s.kind==='ritual'){const r=st.items[s.id]||{title:'',skill:'',mode:'weekly',days:[],mday:1,ymd:'01-01',period:'week',date:'',start:''};const[ym,yd]=r.ymd.split('-').map(Number);
+  const opt=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${l}</option>`;const dayOpts=(n,cur)=>Array.from({length:n},(_,i)=>opt(i+1,String(i+1).padStart(2,'0'),Math.min(+cur||1,n))).join('');
   h=hd(s.id?'Modifier le rendez-vous':'Nouveau rendez-vous')+`<form data-form="ritual" data-id="${s.id||''}" data-m="${r.mode}"><label class="f">Nom<input name="title" required value="${esc(r.title)}" placeholder="Ex. Escalade"></label>
   <label class="f">Domaine qui gagne l’XP</label>${skillPick(r.skill&&r.skill!==r.title?r.skill:'',null,'Même nom que le rendez-vous')}
   <label class="f">Quand ?</label><div class="modes">${[['weekly','Certains jours de la semaine'],['monthly','Chaque mois, à une date'],['yearly','Chaque année, à une date'],['period','Une fois par semaine, mois ou an, le jour que je veux'],['once','Une seule fois']].map(([v,l])=>`<label><input type="radio" name="mode" value="${v}"${r.mode===v?' checked':''}>${l}</label>`).join('')}</div>
   <div class="mf m-weekly"><div class="days">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="day" value="${d}" style="width:18px;min-height:0"${r.days.includes(d)?' checked':''}>${DN[d]}</label>`).join('')}</div></div>
-  <div class="mf m-monthly"><label class="f">Le<select name="mday">${Array.from({length:31},(_,i)=>opt(i+1,i?String(i+1):'1er',r.mday)).join('')}${opt('last','Dernier jour du mois',r.mday)}</select></label></div>
-  <div class="mf m-yearly"><div class="inline"><select name="yday" aria-label="Jour">${Array.from({length:31},(_,i)=>opt(i+1,i?String(i+1):'1er',yd)).join('')}</select><select name="ymonth" aria-label="Mois">${MONTHS.map((m,i)=>opt(i+1,m,ym)).join('')}</select></div></div>
-  <div class="mf m-period"><select name="period" aria-label="Période">${Object.entries(PER).map(([k,v])=>opt(k,v.l,r.period)).join('')}</select><p class="muted" style="margin:6px 0 0">Il apparaît au début de chaque période et disparaît dès que tu l’as coché, jusqu’à la période suivante.</p></div>
+  <div class="mf m-monthly"><label class="f">Le<select name="mday">${dayOpts(31,r.mday)}${opt('last','Dernier jour du mois',r.mday)}</select></label></div>
+  <div class="mf m-yearly"><div class="inline"><select name="yday" aria-label="Jour" style="width:auto;flex:none">${dayOpts(new Date(2024,ym,0).getDate(),yd)}</select><select name="ymonth" aria-label="Mois">${MONTHS.map((m,i)=>opt(i+1,m,ym)).join('')}</select></div></div>
+  <div class="mf m-period"><select name="period" aria-label="Période">${Object.entries(PER).map(([k,v])=>opt(k,v.l,r.period)).join('')}</select><label class="f">Première apparition<input type="date" name="start" value="${esc(r.start||today())}"></label><p class="muted" style="margin:6px 0 0">Il apparaît ce jour-là, puis chaque semaine, mois ou année à la même date. Dès que tu l’as coché, il disparaît jusqu’à la période suivante.</p></div>
   <div class="mf m-once"><label class="f">Date<input type="date" name="date" value="${esc(r.date||'')}"></label></div>
   <div class="row"><button class="btn" style="flex:1">Enregistrer</button>${s.id?(st.confirm?`<button type="button" class="btn" style="background:#b3261e" data-act="rdel" data-id="${s.id}">Confirmer</button>`:`<button type="button" class="btn ghost" data-act="askdel">Supprimer</button>`):''}</div></form>`}
  else if(s.kind==='ics'){
@@ -538,7 +565,7 @@ function icsText(){
   if(r.mode==='weekly'){if(!r.days.length)return;rule='FREQ=WEEKLY;BYDAY='+r.days.map(d=>BY[d]).join(',')}
   else if(r.mode==='monthly')rule='FREQ=MONTHLY;BYMONTHDAY='+(r.mday==='last'?-1:r.mday);
   else if(r.mode==='yearly'){const[m,d]=r.ymd.split('-').map(Number);rule=`FREQ=YEARLY;BYMONTH=${m};BYMONTHDAY=${d}`}
-  else if(r.mode==='period')rule={week:'FREQ=WEEKLY;BYDAY=MO',month:'FREQ=MONTHLY;BYMONTHDAY=1',year:'FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=1'}[r.period];
+  else if(r.mode==='period')rule={week:'FREQ=WEEKLY',month:'FREQ=MONTHLY',year:'FREQ=YEARLY'}[r.period];
   const sum=r.title+(r.mode==='period'?' ('+PER[r.period].now+')':'');
   L.push('BEGIN:VEVENT','UID:'+r.id+'@bestlife','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+first.replace(/-/g,''),'DTEND;VALUE=DATE:'+ymd(addDays(pYmd(first),1)).replace(/-/g,''),'SUMMARY:'+icsEsc(sum),...(rule?['RRULE:'+rule]:[]),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(sum),'TRIGGER:'+trig,'END:VALARM','END:VEVENT')});
  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
@@ -559,8 +586,8 @@ document.addEventListener('click',e=>{
  case'open':openSheet('project',id);break;
  case'check':openSheet('check',id);break;
  case'close':closeSheet();break;
- case'newq':{const p=blankProject();put(p);openSheet('project',p.id,{creating:true,feat:active().length<3});setTimeout(()=>{const i=$('#pn .hd input');i&&i.focus()},50);break}
- case'saveq':{const p=clone(st.items[id]);if(!p.title.trim()){toast('Donne un nom à ta quête');$('#pn .hd input').focus();break}delete p.draft;if(st.sheet.feat&&active().length<3){p.status='active';p.activeAt=Date.now()}put(p);st.sheet.creating=false;closeSheet();toast(p.status==='active'?'Quête créée et mise en avant':'Quête créée et mise en attente');break}
+ case'newq':{const p=blankProject();put(p);openSheet('project',p.id,{creating:true,feat:active().length<SL()});setTimeout(()=>{const i=$('#pn .hd input');i&&i.focus()},50);break}
+ case'saveq':{const p=clone(st.items[id]);if(!p.title.trim()){toast('Donne un nom à ta quête');$('#pn .hd input').focus();break}delete p.draft;if(st.sheet.feat&&active().length<SL()){p.status='active';p.activeAt=Date.now()}put(p);st.sheet.creating=false;closeSheet();toast(p.status==='active'?'Quête créée et mise en avant':'Quête créée et mise en attente');break}
  case'savet':{const t=clone(st.items[id]);if(!t.title.trim()){toast('Donne un nom à ton modèle');break}delete t.draft;put(t);st.sheet.creating=false;closeSheet();toast('Modèle enregistré');break}
  case'flemme':openSheet('flemme');break;
  case'hideinstall':lsSet('bl-hideinstall','1');render();break;
@@ -587,6 +614,7 @@ document.addEventListener('click',e=>{
  case'tpl-new':{const t={id:'t'+nid(),kind:'template',v:SCHEMA,draft:true,title:'',skill:'',icon:'',diff:'jaune',tasks:[],buys:[],others:[]};put(t);openSheet('template',t.id,{creating:true});setTimeout(()=>{const i=$('#pn .hd input');i&&i.focus()},50);break}
  case'tpl-edit':openSheet('template',id);break;
  case'samples':SAMPLES.forEach(t=>{const c=clone(t);c.tasks=c.tasks.map(x=>({id:nid(),...x}));put({id:'t'+nid(),kind:'template',v:SCHEMA,icon:'',...c})});toast('5 modèles ajoutés');render();break;
+ case'slots':{const p=clone(P());p.slots=Math.min(6,Math.max(1,SL()+ +b.dataset.d));put(p);render();break}
  case'goal':{const p=clone(P());p.goal=Math.min(21,Math.max(1,p.goal+ +b.dataset.d));put(p);render();break}
  case'export':openSheet('export');break;
  case'import':openSheet('import');break;
@@ -604,6 +632,7 @@ document.addEventListener('change',e=>{
  const el=e.target;
  if(el.id==='impf'&&el.files[0]){el.files[0].text().then(t=>{$('#impt').value=t})}
  if(el.name==='mode'&&el.form)el.form.dataset.m=el.value;
+ if(el.name==='ymonth'&&el.form){const sel=el.form.elements.yday,n=new Date(2024,+el.value,0).getDate(),cur=Math.min(+sel.value||1,n);sel.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}"${i+1===cur?' selected':''}>${String(i+1).padStart(2,'0')}</option>`).join('')}
  if(el.hasAttribute('data-skp')){const inp=el.parentElement.querySelector('input');if(el.value==='__new'){inp.hidden=false;inp.focus();return}inp.hidden=true;if(!el.dataset.ch)return}
  const k=el.dataset.ch;if(!k)return;
  if(k==='featnew'){if(st.sheet)st.sheet.feat=el.checked;return}
@@ -626,7 +655,7 @@ const FORMS={
   if(mode==='weekly'&&!days.length){toast('Choisis au moins un jour');return}
   if(mode==='once'&&!d.date){toast('Choisis une date');return}
   const skill=(d.skillSel==='__new'?(d.skillNew||'').trim():(d.skillSel||'').trim())||d.title.trim();
-  act(()=>put({id:i,kind:'ritual',v:SCHEMA,title:d.title.trim(),skill,mode,days,mday:d.mday==='last'?'last':+d.mday||1,ymd:String(d.ymonth||1).padStart(2,'0')+'-'+String(d.yday||1).padStart(2,'0'),period:d.period||'week',date:d.date||'',done:old?old.done:[]}),true);closeSheet();toast('Rendez-vous enregistré')},
+  act(()=>put({id:i,kind:'ritual',v:SCHEMA,title:d.title.trim(),skill,mode,days,mday:d.mday==='last'?'last':+d.mday||1,ymd:String(d.ymonth||1).padStart(2,'0')+'-'+String(d.yday||1).padStart(2,'0'),period:d.period||'week',start:mode==='period'?(d.start||today()):'',date:d.date||'',done:old?old.done:[]}),true);closeSheet();toast('Rendez-vous enregistré')},
  import(d){let o;try{o=JSON.parse(d.text)}catch(e){toast('Ce texte n’est pas une copie valide');return}
   const docs=(o&&Array.isArray(o.docs))?o.docs:null;if(!docs){toast('Ce texte n’est pas une copie BestLife');return}
   let n=0;docs.forEach(x=>{if(x&&typeof x.id==='string'&&x.id.length<=80&&!x.draft&&['project','template','ritual','profile'].includes(x.kind)){st.items[x.id]=migrate(x);n++}});save();closeSheet();toast(n+' éléments importés')}
