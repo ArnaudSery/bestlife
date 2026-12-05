@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **4.1**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **4.2**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -76,6 +76,11 @@ Une appli installée depuis le navigateur ne peut pas programmer de notification
 À refaire après avoir ajouté ou modifié des rendez-vous. Supprime d'abord les anciens rendez-vous BestLife du calendrier pour éviter les doublons.
 
 ---
+
+## Nouveautés de la 4.2
+
+- En modifiant une quête ou un modèle : le bouton du bas **Sauvegarder les modifications** enregistre, la croix (ou « Annuler ») remet tout comme avant.
+- Pour changer l'icône d'une quête ou d'un modèle, touche l'icône en haut de la fiche : toutes les icônes s'affichent, il suffit d'en choisir une.
 
 ## Nouveautés de la 4.1
 

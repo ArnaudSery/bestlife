@@ -139,6 +139,9 @@ nav button.on{color:var(--acc);font-weight:600}
 .step .t{flex:1}.step.done .t{text-decoration:line-through;color:var(--mute)}.step.next{outline:2px solid var(--acc)}
 .sd{width:28px;height:28px;border-radius:8px;border:0;flex:none;padding:0;cursor:pointer}
 span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
+.icobtn{position:relative;border:0;background:none;padding:0;cursor:pointer;flex:none;border-radius:14px}.icobtn .pen{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}.icobtn .pen svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.5}.icobtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin:4px 0 12px;padding:10px;background:var(--panel);border-radius:14px;animation:up .18s ease-out}
+.icgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:2px solid transparent;border-radius:12px;background:var(--bg);cursor:pointer;color:var(--ink)}.icgrid button.on{border-color:var(--acc)}.icgrid .ico{width:40px;height:40px}.icgrid small{font-size:11px;line-height:1.15;text-align:center;color:var(--mute)}
 .grip{width:36px;height:40px;display:grid;place-items:center;flex:none;touch-action:none;cursor:grab;color:var(--mute);border-radius:8px}.step.dragging{position:relative;z-index:5;box-shadow:0 10px 24px #0005;background:var(--bg);transition:none}.step.dragging .grip{cursor:grabbing;color:var(--acc)}
 .ib{width:34px;height:36px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;flex:none}
 .lock{background:#e5383b18;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:8px}
@@ -175,7 +178,7 @@ form[data-m=weekly] .m-weekly,form[data-m=monthly] .m-monthly,form[data-m=yearly
 <canvas id="fx" aria-hidden="true"></canvas>
 <script>
 {
-const APP_VERSION='4.1';
+const APP_VERSION='4.2';
 const SCHEMA=5;
 /* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
 const DIFFS=['vert','jaune','orange','rouge'];
@@ -462,7 +465,8 @@ function vMore(){
 
 /* Fiches */
 function openSheet(kind,id,extra){st.sheet={kind,id,...(extra||{})};st.confirm=false;$('#sheet').classList.add('open');renderSheet();$('#pn').scrollTop=0}
-function closeSheet(){if(st.sheet&&st.sheet.creating&&st.items[st.sheet.id]){del(st.sheet.id);toast('Création annulée')}st.sheet=null;clearInterval(st.timer);st.timer=null;$('#sheet').classList.remove('open');render()}
+function closeSheet(){const s=st.sheet;if(s&&s.creating&&st.items[s.id]){del(s.id);toast('Création annulée')}
+ else if(s&&s.snap&&st.items[s.id]&&JSON.stringify(st.items[s.id])!==JSON.stringify(s.snap)){put(s.snap);toast('Modifications annulées')}st.sheet=null;clearInterval(st.timer);st.timer=null;$('#sheet').classList.remove('open');render()}
 const hd=(t,icon)=>`<div class="hd">${icon||''}<h2 style="font-size:24px;flex:1">${t}</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>`;
 function skillOpts(){const set=new Set(SKILLS);Object.values(st.items).forEach(o=>{if(o.skill&&(o.kind==='project'||o.kind==='template'||o.kind==='ritual'))set.add(o.skill)});return[...set]}
 /* Sélecteur de domaine : une vraie liste (les listes de suggestions ne s'ouvrent pas sur iPhone) */
@@ -470,6 +474,8 @@ function skillPick(cur,live,emptyLabel){const L=skillOpts();if(cur&&!L.includes(
  const a=live?`data-ch="skill" data-id="${live}"`:'name="skillSel"',b=live?`data-ch="skill" data-id="${live}"`:'name="skillNew"';
  return`<div class="skp"><select ${a} data-skp aria-label="Domaine">${emptyLabel!=null?`<option value="">${emptyLabel}</option>`:''}${L.map(s=>`<option value="${esc(s)}"${s===cur?' selected':''}>${esc(s)}</option>`).join('')}<option value="__new">+ Nouveau domaine…</option></select><input ${b} placeholder="Nom du nouveau domaine" hidden aria-label="Nouveau domaine"></div>`}
 const diffPick=(name,v,id)=>`<div class="dp" role="radiogroup">${DIFFS.map(d=>`<label><input type="radio" name="${name}" value="${d}"${v===d?' checked':''}${id?` data-ch="diff" data-id="${id}"`:''}><span><i style="background:${dc(d)}"></i>${DF[d].l}</span></label>`).join('')}</div><p class="muted" style="margin:6px 0 0">${DF[v]?DF[v].d:''}</p>`;
+const iconHead=(o)=>`<button class="icobtn" data-act="iconpick" aria-label="Changer l’icône" aria-expanded="${st.sheet&&st.sheet.iconOpen?'true':'false'}">${ico(o,dc(o.diff))}<span class="pen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></button>`;
+const iconGrid=(o)=>!(st.sheet&&st.sheet.iconOpen)?'':`<div class="icgrid" role="listbox" aria-label="Icônes"><button role="option" data-act="seticon" data-id="${o.id}" data-k="" class="${!o.icon?'on':''}" aria-selected="${!o.icon}">${ico({skill:o.skill,title:o.title})}<small>Auto</small></button>${Object.entries(IC).map(([k,v])=>`<button role="option" data-act="seticon" data-id="${o.id}" data-k="${k}" class="${o.icon===k?'on':''}" aria-selected="${o.icon===k}"><span class="ico n" aria-hidden="true"><svg viewBox="0 0 24 24">${v.s}</svg></span><small>${v.n}</small></button>`).join('')}</div>`;
 const iconSel=(o)=>`<select data-ch="icon" data-id="${o.id}" aria-label="Icône"><option value="">Icône automatique (${IC[iconKey({skill:o.skill,title:o.title})].n})</option>${Object.entries(IC).map(([k,v])=>`<option value="${k}"${o.icon===k?' selected':''}>${v.n}</option>`).join('')}</select>`;
 const diffSel=(v)=>`<select name="diff" style="width:auto;flex:none" aria-label="Difficulté">${DIFFS.map(d=>`<option value="${d}"${v===d?' selected':''}>${DF[d].l}</option>`).join('')}</select>`;
 /* Liste d'étapes : en lecture (Aujourd'hui) on ne fait que cocher ; en édition on peut tout changer */
@@ -501,10 +507,10 @@ function renderSheet(){
   <p class="muted" style="margin-top:16px">La quête se termine toute seule quand la dernière étape est cochée. Pour la modifier, passe par l’onglet Quêtes.</p>`}
  else if(s.kind==='project'){const p=st.items[s.id];if(!p){closeSheet();return}const dn=p.status==='done',cr=!!s.creating;
   const ts=all('template');
-  h=`<div class="hd">${ico(p,dc(p.diff))}<input data-ch="title" data-id="${p.id}" value="${esc(p.title)}" placeholder="Nom de la quête" aria-label="Nom de la quête" style="font-weight:600;font-size:20px;flex:1"><button class="x" data-act="close" aria-label="${cr?'Annuler la création':'Fermer'}">×</button></div>
-  ${cr?`<p class="muted" style="margin:0">Nouvelle quête : la croix annule, le bouton du bas sauvegarde.</p>${ts.length?`<label class="f">Partir d’un modèle<select data-ch="applytpl" data-id="${p.id}"><option value="">Aucun, je pars de zéro</option>${ts.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></label>`:''}`:''}
+  h=`<div class="hd">${iconHead(p)}<input data-ch="title" data-id="${p.id}" value="${esc(p.title)}" placeholder="Nom de la quête" aria-label="Nom de la quête" style="font-weight:600;font-size:20px;flex:1"><button class="x" data-act="close" aria-label="${cr?'Annuler la création':'Annuler les modifications'}">×</button></div>${iconGrid(p)}
+  <p class="muted" style="margin:0">${cr?'Nouvelle quête':'Modification'} : la croix annule, le bouton du bas sauvegarde. Touche l’icône pour la changer.</p>
+  ${cr?`${ts.length?`<label class="f">Partir d’un modèle<select data-ch="applytpl" data-id="${p.id}"><option value="">Aucun, je pars de zéro</option>${ts.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></label>`:''}`:''}
   <label class="f">Domaine</label>${skillPick(p.skill,p.id,'Sans domaine')}
-  <label class="f">Icône${iconSel(p)}</label>
   <label class="f">Difficulté de la quête</label>${diffPick('qd-'+p.id,p.diff,p.id)}
   ${cr?'':`<div class="bar"><i style="width:${prog(p)}%"></i></div><p class="muted">${prog(p)} % · ${p.tasks.filter(t=>t.done).length}/${p.tasks.length} étapes${dn?' · terminée le '+esc(fmt(p.doneAt)):''}</p>`}
   <h3 class="h3">Prérequis</h3>${preRows(p,true)}
@@ -514,7 +520,8 @@ function renderSheet(){
   ${cr?`<div class="save-row"><label class="check"><input type="checkbox" data-ch="featnew"${s.feat?' checked':''}${active().length>=SL()?' disabled':''}><span class="t">Mettre en avant tout de suite${active().length>=SL()?' (tous les emplacements sont pris)':''}</span></label><div class="row" style="margin-top:6px"><button class="btn" data-act="saveq" data-id="${p.id}" style="flex:1">Sauvegarder la quête</button><button class="btn ghost" data-act="close">Annuler</button></div></div>`
   :`<div class="row">${dn?`<button class="btn ghost" data-act="reopen" data-id="${p.id}">Rouvrir</button>`:`${p.status==='active'?`<button class="btn ghost" data-act="unfeat" data-id="${p.id}">Remettre en attente</button>`:`<button class="btn" data-act="feat" data-id="${p.id}">Mettre en avant</button>`}${p.tasks.every(t=>t.done)&&!blocked(p)?`<button class="btn" data-act="finish" data-id="${p.id}">${p.tasks.length?'Terminer la quête':'Valider la quête'}</button>`:''}`}
   <button class="btn ghost" data-act="totpl" data-id="${p.id}">Sauver comme modèle</button>
-  ${st.confirm?`<button class="btn" data-act="pdel" data-id="${p.id}" style="background:#b3261e">Confirmer la suppression</button>`:`<button class="btn ghost" data-act="askdel">Supprimer</button>`}</div>`}`}
+  ${st.confirm?`<button class="btn" data-act="pdel" data-id="${p.id}" style="background:#b3261e">Confirmer la suppression</button>`:`<button class="btn ghost" data-act="askdel">Supprimer</button>`}</div>
+  <div class="save-row"><div class="row" style="margin:0"><button class="btn" data-act="savemod" data-id="${p.id}" style="flex:1">Sauvegarder les modifications</button><button class="btn ghost" data-act="close">Annuler</button></div></div>`}`}
  else if(s.kind==='note'){const p=st.items[s.id];
   h=hd('Bien joué !')+`<p class="muted">Écris en une ligne la suite de « ${esc(p&&p.title)} » : demain tu reprendras sans réfléchir.</p><form data-form="note" data-id="${s.id}"><textarea name="note" placeholder="Ex. il reste le socle, peinture marron déjà sortie">${esc(p&&p.note)}</textarea><div class="row"><button class="btn" style="flex:1">Enregistrer</button><button type="button" class="btn ghost" data-act="close">Passer</button></div></form>`}
  else if(s.kind==='flemme'){const c=active().map(q=>({q,n:nextOf(q)})).filter(x=>x.n.kind==='task').sort((x,y)=>rank(x.n.diff)-rank(y.n.diff))[0];
@@ -524,16 +531,16 @@ function renderSheet(){
   <div class="row"><button class="btn" data-act="tstart" style="flex:1">Lancer le minuteur</button><button class="btn ghost" data-act="f15" data-id="${c.q.id}"${doneToday?' disabled':''}>${doneToday?'Déjà compté aujourd’hui':'J’ai fait mes 15 min'}</button><button class="btn ghost" data-act="fstep" data-id="${c.q.id}" data-sub="${c.n.x.id}">Étape terminée</button></div>`
   :`<p class="muted">Aucune étape prête dans tes quêtes en avant. Ce soir, repos sans culpabilité : c’est aussi ça, avancer.</p>`)}
  else if(s.kind==='template'){const t=st.items[s.id];if(!t){closeSheet();return}const cr=!!s.creating;
-  h=`<div class="hd">${ico(t,dc(t.diff))}<input data-ch="title" data-id="${t.id}" value="${esc(t.title)}" placeholder="Nom du modèle" aria-label="Nom du modèle" style="font-weight:600;font-size:20px;flex:1"><button class="x" data-act="close" aria-label="${cr?'Annuler la création':'Fermer'}">×</button></div>
-  <p class="muted">Modèle : chaque quête créée avec lui reprend ses étapes et ses couleurs.</p>
+  h=`<div class="hd">${iconHead(t)}<input data-ch="title" data-id="${t.id}" value="${esc(t.title)}" placeholder="Nom du modèle" aria-label="Nom du modèle" style="font-weight:600;font-size:20px;flex:1"><button class="x" data-act="close" aria-label="${cr?'Annuler la création':'Annuler les modifications'}">×</button></div>${iconGrid(t)}
+  <p class="muted">Modèle : chaque quête créée avec lui reprend ses étapes et ses couleurs. Touche l’icône pour la changer. La croix annule, le bouton du bas sauvegarde.</p>
   <label class="f">Domaine</label>${skillPick(t.skill,t.id,'Sans domaine')}
-  <label class="f">Icône${iconSel(t)}</label>
   <label class="f">Difficulté de la quête</label>${diffPick('td-'+t.id,t.diff,t.id)}
   <h3 class="h3">Étapes</h3>${stepRows(t,'edit')}${addStepForm(t)}
   <label class="f">Achats nécessaires, un par ligne<textarea data-ch="buys" data-id="${t.id}">${esc(t.buys.join('\n'))}</textarea></label>
   <label class="f">Autres prérequis, un par ligne<textarea data-ch="others" data-id="${t.id}">${esc(t.others.join('\n'))}</textarea></label>
   ${cr?`<div class="save-row"><div class="row" style="margin:0"><button class="btn" data-act="savet" data-id="${t.id}" style="flex:1">Sauvegarder le modèle</button><button class="btn ghost" data-act="close">Annuler</button></div></div>`
-  :`<div class="row"><button class="btn" data-act="close" style="flex:1">Terminé</button>${st.confirm?`<button class="btn" style="background:#b3261e" data-act="tdel" data-id="${t.id}">Confirmer</button>`:`<button class="btn ghost" data-act="askdel">Supprimer</button>`}</div>`}`}
+  :`<div class="row">${st.confirm?`<button class="btn" style="background:#b3261e" data-act="tdel" data-id="${t.id}">Confirmer la suppression</button>`:`<button class="btn ghost" data-act="askdel">Supprimer le modèle</button>`}</div>
+  <div class="save-row"><div class="row" style="margin:0"><button class="btn" data-act="savemod" data-id="${t.id}" style="flex:1">Sauvegarder les modifications</button><button class="btn ghost" data-act="close">Annuler</button></div></div>`}`}
  else if(s.kind==='ritual'){const r=st.items[s.id]||{title:'',skill:'',mode:'weekly',days:[],mday:1,ymd:'01-01',period:'week',date:'',start:''};const[ym,yd]=r.ymd.split('-').map(Number);
   const opt=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${l}</option>`;const dayOpts=(n,cur)=>Array.from({length:n},(_,i)=>opt(i+1,String(i+1).padStart(2,'0'),Math.min(+cur||1,n))).join('');
   h=hd(s.id?'Modifier le rendez-vous':'Nouveau rendez-vous')+`<form data-form="ritual" data-id="${s.id||''}" data-m="${r.mode}"><label class="f">Nom<input name="title" required value="${esc(r.title)}" placeholder="Ex. Escalade"></label>
@@ -583,11 +590,14 @@ document.addEventListener('click',e=>{
  case'qtab':st.qtab=b.dataset.q;render();break;
  case'cal':st.calSel=b.dataset.d;render();break;
  case'autofill':autofill();break;
- case'open':openSheet('project',id);break;
+ case'open':openSheet('project',id,{snap:clone(st.items[id])});break;
  case'check':openSheet('check',id);break;
  case'close':closeSheet();break;
  case'newq':{const p=blankProject();put(p);openSheet('project',p.id,{creating:true,feat:active().length<SL()});setTimeout(()=>{const i=$('#pn .hd input');i&&i.focus()},50);break}
  case'saveq':{const p=clone(st.items[id]);if(!p.title.trim()){toast('Donne un nom à ta quête');$('#pn .hd input').focus();break}delete p.draft;if(st.sheet.feat&&active().length<SL()){p.status='active';p.activeAt=Date.now()}put(p);st.sheet.creating=false;closeSheet();toast(p.status==='active'?'Quête créée et mise en avant':'Quête créée et mise en attente');break}
+ case'savemod':{const o=st.items[id];if(o&&!String(o.title||'').trim()){toast('Donne-lui un nom');break}st.sheet.snap=null;closeSheet();toast('Modifications enregistrées');break}
+ case'iconpick':st.sheet.iconOpen=!st.sheet.iconOpen;renderSheet();break;
+ case'seticon':{const o=clone(st.items[id]);o.icon=b.dataset.k;put(o);st.sheet.iconOpen=false;render();renderSheet();break}
  case'savet':{const t=clone(st.items[id]);if(!t.title.trim()){toast('Donne un nom à ton modèle');break}delete t.draft;put(t);st.sheet.creating=false;closeSheet();toast('Modèle enregistré');break}
  case'flemme':openSheet('flemme');break;
  case'hideinstall':lsSet('bl-hideinstall','1');render();break;
@@ -612,7 +622,7 @@ document.addEventListener('click',e=>{
  case'ritual-new':openSheet('ritual');break;
  case'ritual-edit':openSheet('ritual',id);break;
  case'tpl-new':{const t={id:'t'+nid(),kind:'template',v:SCHEMA,draft:true,title:'',skill:'',icon:'',diff:'jaune',tasks:[],buys:[],others:[]};put(t);openSheet('template',t.id,{creating:true});setTimeout(()=>{const i=$('#pn .hd input');i&&i.focus()},50);break}
- case'tpl-edit':openSheet('template',id);break;
+ case'tpl-edit':openSheet('template',id,{snap:clone(st.items[id])});break;
  case'samples':SAMPLES.forEach(t=>{const c=clone(t);c.tasks=c.tasks.map(x=>({id:nid(),...x}));put({id:'t'+nid(),kind:'template',v:SCHEMA,icon:'',...c})});toast('5 modèles ajoutés');render();break;
  case'slots':{const p=clone(P());p.slots=Math.min(6,Math.max(1,SL()+ +b.dataset.d));put(p);render();break}
  case'goal':{const p=clone(P());p.goal=Math.min(21,Math.max(1,p.goal+ +b.dataset.d));put(p);render();break}
