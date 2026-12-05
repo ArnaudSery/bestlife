@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **3.0**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **4.0**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -66,10 +66,32 @@ Une copie d'une ancienne version marche aussi : elle est convertie automatiqueme
 
 ---
 
+## Rappels des rendez-vous
+
+Une appli installée depuis le navigateur ne peut pas programmer de notifications toute seule. C'est donc le calendrier du téléphone qui s'en charge :
+1. Dans **Plus**, section Rendez-vous, choisis l'heure du rappel, puis touche **Ajouter au calendrier**.
+2. **iPhone** : « Enregistrer dans Fichiers », puis dans l'app Fichiers, touche le fichier et choisis « Tout ajouter ».
+3. **Android** : ouvre le fichier avec ton calendrier. Avec Google Agenda, importe-le sur calendar.google.com (Paramètres, Importer).
+
+À refaire après avoir ajouté ou modifié des rendez-vous. Supprime d'abord les anciens rendez-vous BestLife du calendrier pour éviter les doublons.
+
+---
+
+## Nouveautés de la 4.0
+
+- Création de quête : la croix annule, le bouton du bas **Sauvegarder la quête** enregistre. On peut partir d'un modèle directement dans cette fiche. Même chose pour les modèles.
+- Une quête se termine toute seule quand sa dernière étape est cochée, avec une animation, et part dans les quêtes terminées.
+- Feu d'artifice à chaque étape, préparatif ou rendez-vous coché. Il ne bloque jamais l'écran.
+- L'onglet « Backlog » s'appelle maintenant « En attente ».
+- Le choix du domaine est une vraie liste (la liste de suggestions ne s'ouvrait pas sur iPhone), avec « + Nouveau domaine… ».
+- Nouveaux domaines avec icône : Ménage (balai), Mariage (alliances), Association (groupe).
+- Rendez-vous : certains jours de la semaine, chaque mois à une date (ou le dernier jour du mois), chaque année à une date, une fois par semaine, mois ou an (le jour que tu veux : il reste affiché jusqu'à ce que tu le coches, puis revient à la période suivante), ou une seule fois.
+- Calendrier « Bientôt » sur l'écran Aujourd'hui : les 3 prochaines semaines, touche un jour pour voir ses rendez-vous.
+- Rappels des rendez-vous via le calendrier du téléphone (voir plus haut).
+
 ## Nouveautés de la 3.0
 
-- Une icône par domaine : palette pour la peinture, bûche pour la menuiserie, puce pour l'électronique… Choisie automatiquement, ou à la main dans la quête.
-- 4 couleurs de difficulté pour les quêtes **et** pour chaque étape : vert (facile et rapide), jaune (moyen), orange (difficile), rouge (épique).
-- « Ce soir » trie les quêtes de la plus simple à la plus dure, selon la difficulté de la prochaine étape.
-- L'XP dépend de la difficulté. Étape : 5, 10, 20 ou 35 XP. Quête terminée : 10, 20, 40 ou 80 XP.
-- Les anciennes catégories sont converties : Cocon devient vert, Atelier jaune, Chantier orange. Les étapes existantes sont mises en jaune : à toi d'ajuster.
+- Une icône par domaine, choisie automatiquement ou à la main.
+- 4 couleurs de difficulté pour les quêtes et chaque étape : vert, jaune, orange, rouge.
+- « Ce soir » trie les quêtes de la plus simple à la plus dure.
+- L'XP dépend de la difficulté.
