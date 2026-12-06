@@ -179,7 +179,7 @@ form[data-m=weekly] .m-weekly,form[data-m=monthly] .m-monthly,form[data-m=yearly
 <canvas id="fx" aria-hidden="true"></canvas>
 <script>
 {
-const APP_VERSION='4.3';
+const APP_VERSION='4.4';
 const SCHEMA=5;
 /* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
 const DIFFS=['vert','jaune','orange','rouge'];
@@ -469,7 +469,15 @@ function vMore(){
 function openSheet(kind,id,extra){st.sheet={kind,id,...(extra||{})};st.confirm=false;$('#sheet').classList.add('open');renderSheet();$('#pn').scrollTop=0;if(!st.hist){try{history.pushState({bl:1},'');st.hist=true}catch(e){}}}
 function popHist(){if(st.hist){st.hist=false;st.skipPop=true;try{history.back()}catch(e){st.skipPop=false}}}
 function dropSheet(){st.sheet=null;clearInterval(st.timer);st.timer=null;$('#sheet').classList.remove('open');popHist()}
-addEventListener('popstate',()=>{if(st.skipPop){st.skipPop=false;return}if(st.sheet){st.hist=false;closeSheet(true)}});
+addEventListener('popstate',()=>{if(st.skipPop){st.skipPop=false;return}if(st.sheet){st.hist=false;closeSheet(true);return}
+ if(st.tab!=='today'){st.tabHist=false;st.tab='today';lsSet('bl-tab','today');render();scrollTo(0,0)}});
+/* Onglets : depuis n'importe quel onglet, le retour ramène d'abord à Aujourd'hui */
+function setTab(t){
+ if(t!==st.tab){
+  if(t==='today'){if(st.tabHist){st.tabHist=false;st.skipPop=true;try{history.back()}catch(e){st.skipPop=false}}}
+  else if(!st.tabHist){try{history.pushState({bl:'tab'},'');st.tabHist=true}catch(e){}}
+  st.tab=t;lsSet('bl-tab',t)}
+ render();scrollTo(0,0)}
 function closeSheet(fromBack){const s=st.sheet;if(s&&s.creating&&st.items[s.id]){del(s.id);toast('Création annulée')}
  else if(s&&s.snap&&st.items[s.id]&&JSON.stringify(st.items[s.id])!==JSON.stringify(s.snap)){put(s.snap);toast('Modifications annulées')}st.sheet=null;clearInterval(st.timer);st.timer=null;$('#sheet').classList.remove('open');if(!fromBack)popHist();render()}
 const hd=(t,icon)=>`<div class="hd">${icon||''}<h2 style="font-size:24px;flex:1">${t}</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>`;
@@ -591,7 +599,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,sub=b.dataset.sub;
  const reS=()=>{render();if(st.sheet)renderSheet()};
  switch(a){
- case'tab':st.tab=b.dataset.tab;lsSet('bl-tab',st.tab);if(b.dataset.q)st.qtab=b.dataset.q;closeSheet();scrollTo(0,0);break;
+ case'tab':if(b.dataset.q)st.qtab=b.dataset.q;if(st.sheet)closeSheet();setTab(b.dataset.tab);break;
  case'qtab':st.qtab=b.dataset.q;render();break;
  case'cal':st.calSel=b.dataset.d;render();break;
  case'autofill':autofill();break;
@@ -679,6 +687,7 @@ const FORMS={
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const fn=FORMS[f.dataset.form];if(fn)fn(Object.fromEntries(new FormData(f)),f)});
 
 load();render();
+if(st.tab!=='today'){try{history.pushState({bl:'tab'},'');st.tabHist=true}catch(e){}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* Mises à jour : le service worker garde l'appli pour le hors-ligne et signale les nouvelles versions */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
