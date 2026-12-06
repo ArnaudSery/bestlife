@@ -142,6 +142,7 @@ span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
 .icobtn{position:relative;border:0;background:none;padding:0;cursor:pointer;flex:none;border-radius:14px}.icobtn .pen{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}.icobtn .pen svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.5}.icobtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin:4px 0 12px;padding:10px;background:var(--panel);border-radius:14px;animation:up .18s ease-out}
 .icgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:2px solid transparent;border-radius:12px;background:var(--bg);cursor:pointer;color:var(--ink)}.icgrid button.on{border-color:var(--acc)}.icgrid .ico{width:40px;height:40px}.icgrid small{font-size:11px;line-height:1.15;text-align:center;color:var(--mute)}
+.stepin{border:0;background:transparent;min-height:40px;padding:4px 6px;border-radius:8px;flex:1;width:auto}.stepin:focus{background:var(--bg)}.step.done .stepin{text-decoration:line-through;color:var(--mute)}
 .grip{width:36px;height:40px;display:grid;place-items:center;flex:none;touch-action:none;cursor:grab;color:var(--mute);border-radius:8px}.step.dragging{position:relative;z-index:5;box-shadow:0 10px 24px #0005;background:var(--bg);transition:none}.step.dragging .grip{cursor:grabbing;color:var(--acc)}
 .ib{width:34px;height:36px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;flex:none}
 .lock{background:#e5383b18;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:8px}
@@ -178,7 +179,7 @@ form[data-m=weekly] .m-weekly,form[data-m=monthly] .m-monthly,form[data-m=yearly
 <canvas id="fx" aria-hidden="true"></canvas>
 <script>
 {
-const APP_VERSION='4.2';
+const APP_VERSION='4.3';
 const SCHEMA=5;
 /* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
 const DIFFS=['vert','jaune','orange','rouge'];
@@ -464,9 +465,13 @@ function vMore(){
  <p class="muted" style="margin-top:26px">BestLife ${APP_VERSION} · format de données v${SCHEMA}</p>`}
 
 /* Fiches */
-function openSheet(kind,id,extra){st.sheet={kind,id,...(extra||{})};st.confirm=false;$('#sheet').classList.add('open');renderSheet();$('#pn').scrollTop=0}
-function closeSheet(){const s=st.sheet;if(s&&s.creating&&st.items[s.id]){del(s.id);toast('Création annulée')}
- else if(s&&s.snap&&st.items[s.id]&&JSON.stringify(st.items[s.id])!==JSON.stringify(s.snap)){put(s.snap);toast('Modifications annulées')}st.sheet=null;clearInterval(st.timer);st.timer=null;$('#sheet').classList.remove('open');render()}
+/* Bouton retour du téléphone : chaque fiche ouverte ajoute une étape à l'historique, le retour ferme la fiche (et annule une création ou des modifications) */
+function openSheet(kind,id,extra){st.sheet={kind,id,...(extra||{})};st.confirm=false;$('#sheet').classList.add('open');renderSheet();$('#pn').scrollTop=0;if(!st.hist){try{history.pushState({bl:1},'');st.hist=true}catch(e){}}}
+function popHist(){if(st.hist){st.hist=false;st.skipPop=true;try{history.back()}catch(e){st.skipPop=false}}}
+function dropSheet(){st.sheet=null;clearInterval(st.timer);st.timer=null;$('#sheet').classList.remove('open');popHist()}
+addEventListener('popstate',()=>{if(st.skipPop){st.skipPop=false;return}if(st.sheet){st.hist=false;closeSheet(true)}});
+function closeSheet(fromBack){const s=st.sheet;if(s&&s.creating&&st.items[s.id]){del(s.id);toast('Création annulée')}
+ else if(s&&s.snap&&st.items[s.id]&&JSON.stringify(st.items[s.id])!==JSON.stringify(s.snap)){put(s.snap);toast('Modifications annulées')}st.sheet=null;clearInterval(st.timer);st.timer=null;$('#sheet').classList.remove('open');if(!fromBack)popHist();render()}
 const hd=(t,icon)=>`<div class="hd">${icon||''}<h2 style="font-size:24px;flex:1">${t}</h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>`;
 function skillOpts(){const set=new Set(SKILLS);Object.values(st.items).forEach(o=>{if(o.skill&&(o.kind==='project'||o.kind==='template'||o.kind==='ritual'))set.add(o.skill)});return[...set]}
 /* Sélecteur de domaine : une vraie liste (les listes de suggestions ne s'ouvrent pas sur iPhone) */
@@ -481,7 +486,7 @@ const diffSel=(v)=>`<select name="diff" style="width:auto;flex:none" aria-label=
 /* Liste d'étapes : en lecture (Aujourd'hui) on ne fait que cocher ; en édition on peut tout changer */
 const GRIP='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function stepRows(o,mode){const isP=o.kind==='project'&&!o.draft,nx=o.tasks.find(t=>!t.done),bl=isP&&blocked(o);
- return`<div class="steps" data-id="${o.id}">`+o.tasks.map((t,i)=>`<div data-tid="${t.id}" class="step${t.done?' done':''}${isP&&t===nx&&!bl?' next':''}">${isP?`<input type="checkbox" data-act="task" data-id="${o.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait">`:''}${mode==='edit'?`<button class="sd" data-act="sdiff" data-id="${o.id}" data-sub="${t.id}" style="background:${dc(t.diff)}" aria-label="Difficulté : ${DF[t.diff].l}, toucher pour changer"></button>`:`<span class="sd" style="background:${dc(t.diff)}" title="${DF[t.diff].l}"></span>`}<span class="t">${esc(t.title)}</span>${mode==='edit'?`<button class="ib" data-act="task-del" data-id="${o.id}" data-sub="${t.id}" aria-label="Supprimer">×</button><span class="grip" aria-label="Maintenir et glisser pour déplacer">${GRIP}</span>`:''}</div>`).join('')+'</div>'}
+ return`<div class="steps" data-id="${o.id}">`+o.tasks.map((t,i)=>`<div data-tid="${t.id}" class="step${t.done?' done':''}${isP&&t===nx&&!bl?' next':''}">${mode==='edit'?`<span class="grip" aria-label="Maintenir et glisser pour déplacer">${GRIP}</span>`:''}${isP?`<input type="checkbox" data-act="task" data-id="${o.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait">`:''}${mode==='edit'?`<button class="sd" data-act="sdiff" data-id="${o.id}" data-sub="${t.id}" style="background:${dc(t.diff)}" aria-label="Difficulté : ${DF[t.diff].l}, toucher pour changer"></button>`:`<span class="sd" style="background:${dc(t.diff)}" title="${DF[t.diff].l}"></span>`}${mode==='edit'?`<input class="t stepin" data-ch="steptitle" data-id="${o.id}" data-sub="${t.id}" value="${esc(t.title)}" aria-label="Nom de l’étape" enterkeyhint="done"><button class="ib" data-act="task-del" data-id="${o.id}" data-sub="${t.id}" aria-label="Supprimer">×</button>`:`<span class="t">${esc(t.title)}</span>`}</div>`).join('')+'</div>'}
 /* Glisser-déposer des étapes : on attrape la poignée à droite (marche au doigt et à la souris) */
 let drag=null;
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const row=g.closest('.step');drag={row,box:row.parentElement,y:e.clientY};row.classList.add('dragging');try{g.setPointerCapture(e.pointerId)}catch(err){}buzz()});
@@ -494,7 +499,7 @@ function endDrag(){if(!drag)return;const{row,box}=drag;drag=null;row.style.trans
  const p=clone(st.items[box.dataset.id]);if(!p)return;const order=[...box.children].map(r=>r.dataset.tid);
  const nt=order.map(id=>p.tasks.find(t=>t.id===id)).filter(Boolean);if(nt.length===p.tasks.length&&nt.some((t,i)=>t!==p.tasks[i])){p.tasks=nt;put(p);render()}renderSheet()}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
-const addStepForm=o=>`<form class="inline" data-form="addstep" data-id="${o.id}"><input name="title" placeholder="Nouvelle étape" required aria-label="Nouvelle étape">${diffSel(o.tasks.length?o.tasks[o.tasks.length-1].diff:'jaune')}<button class="btn" aria-label="Ajouter l’étape">+</button></form><p class="muted" style="margin:6px 0 0">Touche le carré de couleur pour changer la difficulté, et glisse la poignée à droite pour changer l’ordre.</p>`;
+const addStepForm=o=>`<form class="inline" data-form="addstep" data-id="${o.id}"><input name="title" placeholder="Nouvelle étape" required aria-label="Nouvelle étape">${diffSel(o.tasks.length?o.tasks[o.tasks.length-1].diff:'jaune')}<button class="btn" aria-label="Ajouter l’étape">+</button></form><p class="muted" style="margin:6px 0 0">Touche le nom d’une étape pour le modifier, le carré de couleur pour changer sa difficulté, et glisse la poignée à gauche pour changer l’ordre.</p>`;
 function preRows(p,edit){return p.prereqs.map(x=>`<div class="step${x.done?' done':''}">${p.draft?'':`<input type="checkbox" data-act="pre" data-id="${p.id}" data-sub="${x.id}"${x.done?' checked':''} aria-label="Fait">`}<span class="t">${esc(x.title)} <small class="muted">${x.type==='achat'?'achat':''}</small></span>${edit?`<button class="ib" data-act="pre-del" data-id="${p.id}" data-sub="${x.id}" aria-label="Supprimer">×</button>`:''}</div>`).join('')}
 function renderSheet(){
  const s=st.sheet;if(!s)return;const pn=$('#pn');let h='';
@@ -603,9 +608,9 @@ document.addEventListener('click',e=>{
  case'hideinstall':lsSet('bl-hideinstall','1');render();break;
  case'update':if(window.__sw&&window.__sw.waiting)window.__sw.waiting.postMessage('skip');else location.reload();break;
  case'pre':togglePre(id,sub,b);reS();break;
- case'task':{const q=st.items[id],was=q.tasks.find(t=>t.id===sub);if(!was.done&&blocked(q)){e.preventDefault();toast('Remplis d’abord les prérequis');break}const r=toggleTask(id,sub,b);if(r==='finished'){st.sheet=null;$('#sheet').classList.remove('open')}reS();break}
+ case'task':{const q=st.items[id],was=q.tasks.find(t=>t.id===sub);if(!was.done&&blocked(q)){e.preventDefault();toast('Remplis d’abord les prérequis');break}const r=toggleTask(id,sub,b);if(r==='finished'){dropSheet()}reS();break}
  case'donenext':{const r=toggleTask(id,sub,b);if(r==='done')openSheet('note',id);render();break}
- case'finish':finish(id);st.sheet=null;$('#sheet').classList.remove('open');render();break;
+ case'finish':finish(id);dropSheet();render();break;
  case'feat':feature(id,true);reS();break;
  case'unfeat':feature(id,false);reS();break;
  case'reopen':{const p=clone(st.items[id]);act(()=>{p.status='backlog';p.doneAt=null;put(p)});reS();break}
@@ -634,10 +639,10 @@ document.addEventListener('click',e=>{
  case'copy':{const t=$('#exp');t.select();const ok=()=>{lsSet('bl-lastbackup',String(Date.now()));toast('Copié ! Colle-le dans une note ou un mail')};try{navigator.clipboard.writeText(t.value).then(ok,()=>toast('Texte sélectionné : copie-le à la main'))}catch(err){toast('Texte sélectionné : copie-le à la main')}break}
  case'tstart':{if(st.timer)break;let left=900;b.textContent='En cours…';st.timer=setInterval(()=>{left--;const c=$('#clock');if(c)c.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(st.timer);st.timer=null;fx.big();toast('15 minutes faites !',1)}},1000);break}
  case'f15':{const p=st.items[id];if((P().flemme||[]).some(f=>f.date===today()))break;const pr=clone(P());act(()=>{pr.flemme=[...(pr.flemme||[]),{date:today(),skill:p.skill||p.title}].slice(-400);put(pr)});fx.at(b,40);closeSheet();break}
- case'fstep':{const r=toggleTask(id,sub,b);clearInterval(st.timer);st.timer=null;if(r==='done')openSheet('note',id);else if(r==='finished'){st.sheet=null;$('#sheet').classList.remove('open');render()}break}
+ case'fstep':{const r=toggleTask(id,sub,b);clearInterval(st.timer);st.timer=null;if(r==='done')openSheet('note',id);else if(r==='finished'){dropSheet();render()}break}
  }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('stepin')){e.preventDefault();e.target.blur();return}if(e.key==='Escape'&&st.sheet)closeSheet()});
 document.addEventListener('change',e=>{
  const el=e.target;
  if(el.id==='impf'&&el.files[0]){el.files[0].text().then(t=>{$('#impt').value=t})}
@@ -651,9 +656,10 @@ document.addEventListener('change',e=>{
  if(k==='applytpl'){const t=st.items[el.value];if(t){applyTemplate(p,t);put(p);renderSheet()}return}
  if(k==='title'){if(!el.value.trim()&&!p.draft)return;p.title=el.value.trim()}
  else if(k==='skill'){if(el.value==='__new')return;p.skill=el.value.trim()}
+ else if(k==='steptitle'){const t=p.tasks.find(x=>x.id===el.dataset.sub);if(!t)return;if(!el.value.trim()){el.value=t.title;return}t.title=el.value.trim()}
  else if(k==='buys'||k==='others')p[k]=el.value.split('\n').map(x=>x.trim()).filter(Boolean);
  else p[k]=el.value;
- act(()=>put(p),true);render();if(st.sheet&&k!=='note'&&k!=='buys'&&k!=='others'&&k!=='title')renderSheet();
+ act(()=>put(p),true);render();if(st.sheet&&k!=='note'&&k!=='buys'&&k!=='others'&&k!=='title'&&k!=='steptitle')renderSheet();
  else if(k==='title'&&st.sheet){const ic=$('#pn .hd .ico');if(ic)ic.outerHTML=ico(p,dc(p.diff))}
 });
 const FORMS={
