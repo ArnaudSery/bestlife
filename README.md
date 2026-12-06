@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **4.4**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **5.0**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -76,6 +76,15 @@ Une appli installée depuis le navigateur ne peut pas programmer de notification
 À refaire après avoir ajouté ou modifié des rendez-vous. Supprime d'abord les anciens rendez-vous BestLife du calendrier pour éviter les doublons.
 
 ---
+
+## Nouveautés de la 5.0
+
+- **Durée estimée** sur chaque étape : 15 min, 30 min, 1 h ou 2 h+. Touche la durée d'une étape pour la changer. Les étapes existantes reçoivent une durée selon leur couleur (vert 15 min, jaune 30 min, orange 1 h, rouge 2 h+), à ajuster.
+- **« J'ai : 15 min / 30 min / 1 h / 2 h+ »** sur « Ce soir » : seules les quêtes dont la prochaine étape tient dans ce temps restent affichées. Le choix est oublié le lendemain.
+- **Ton année** (onglet Héros) : une case par jour sur 12 mois, plus elle est foncée, plus tu as fait de sessions.
+- **Progression** (onglet Héros) : la courbe d'XP de tes 4 compétences principales sur 12 semaines.
+- **17 succès** à débloquer, avec leur progression : premières étapes et quêtes, quête épique, séries de semaines, niveaux, peinture, menuiserie, escalade, copie de secours…
+- **Recherche et filtres** dans l'onglet Quêtes : par nom (y compris le nom des étapes), par domaine et par couleur.
 
 ## Nouveautés de la 4.4
 
