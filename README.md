@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **5.1**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **6.0**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -76,6 +76,57 @@ Une appli installée depuis le navigateur ne peut pas programmer de notification
 À refaire après avoir ajouté ou modifié des rendez-vous. Supprime d'abord les anciens rendez-vous BestLife du calendrier pour éviter les doublons.
 
 ---
+
+## Synchronisation Google (mise en place unique, environ 15 minutes)
+
+Elle permet de retrouver tes données sur ton téléphone, ton ordi et ta tablette. Elles sont rangées dans un dossier caché de ton Google Drive, que seule BestLife peut lire. L'appli continue de marcher sans internet : tout se synchronise dès que la connexion revient.
+
+Google demande que chaque appli qui accède à Drive soit déclarée. Ça se fait une fois, gratuitement :
+
+1. Va sur **https://console.cloud.google.com** avec ton compte Google et crée un projet (en haut à gauche, « Nouveau projet »), nommé par exemple `BestLife`.
+2. Menu ☰ › **API et services** › **Bibliothèque** : cherche **Google Drive API** et clique **Activer**.
+3. Menu ☰ › **Google Auth Platform** (ou « Écran de consentement OAuth ») › **Commencer** :
+   - nom de l'appli : `BestLife`, ton adresse mail comme adresse d'assistance ;
+   - type d'utilisateurs : **Externe** ;
+   - termine l'assistant.
+4. Dans **Audience** : laisse l'appli en mode **Test** et ajoute ton adresse Gmail dans **Utilisateurs test**, ainsi que celle de chaque personne qui utilisera l'appli (jusqu'à 100).
+5. Dans **Clients** › **Créer un client** :
+   - type : **Application Web** ;
+   - **Origines JavaScript autorisées** : `https://TON-PSEUDO.github.io` (sans `/bestlife` à la fin) ;
+   - clique **Créer**, puis copie l'**ID client**. Il ressemble à `1234-abcd.apps.googleusercontent.com`.
+6. Sur GitHub, dans ton dépôt : **Add file** › **Create new file**. Nom du fichier : `config.js`. Contenu, sur une seule ligne :
+   `window.BESTLIFE_GOOGLE_CLIENT_ID = "COLLE-ICI-TON-ID-CLIENT";`
+   Puis **Commit changes**.
+7. Sur chaque appareil, avec internet : ouvre l'appli, **Plus** › **Synchronisation Google** › **Se connecter avec Google**.
+   Google affiche un avertissement « Google n'a pas validé cette application » : c'est normal en mode test. Touche **Continuer**.
+
+Le fichier `config.js` n'est jamais dans les zips de mise à jour : tes mises à jour ne l'écraseront pas.
+
+**Au quotidien :**
+- Le petit nuage en haut indique l'état. Point vert : synchronisé. Point jaune : des changements attendent, touche le nuage. Point gris : hors ligne. Point rouge : échec, touche pour réessayer.
+- La connexion Google dure environ une heure. Ensuite, la synchronisation suivante demande un toucher sur le nuage, et une petite fenêtre Google s'ouvre et se referme.
+- Fusion : pour chaque quête, modèle ou rendez-vous, c'est la modification la plus récente qui gagne. Une étape ou un rendez-vous coché sur un appareil reste coché partout.
+
+## Plusieurs personnes
+
+Chaque personne ouvre la même adresse et installe l'appli sur son téléphone. Ses données restent sur son appareil et, si elle se connecte, dans **son propre** Google Drive. Personne ne voit les données des autres.
+
+Tant que l'appli est en mode **Test**, ajoute l'adresse Gmail de chaque personne dans **Audience** › **Utilisateurs test** (étape 4).
+
+Les mises à jour que tu déposes sur GitHub profitent à tout le monde.
+
+---
+
+## Nouveautés de la 6.0
+
+- Synchronisation avec un compte Google (voir plus haut), qui reste utilisable hors ligne.
+
+## Nouveautés de la 5.2
+
+- Le calendrier « Bientôt » est une grille du lundi au dimanche sur 3 semaines, avec l'icône des rendez-vous de chaque jour. Tout est visible sans faire défiler.
+- Nouvelle icône pour l'escalade : un mousqueton.
+- La fiche du héros s'ouvre en touchant ton nom et ton niveau en haut à droite (l'onglet Héros en bas a disparu).
+- Ton héros a un nom : touche-le sur sa fiche pour le changer.
 
 ## Nouveautés de la 5.1
 

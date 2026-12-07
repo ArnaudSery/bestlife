@@ -1,7 +1,7 @@
 /* BestLife : garde l'appli sur le téléphone pour qu'elle marche sans connexion.
    À chaque nouvelle version, changer VERSION : le téléphone téléchargera la nouvelle appli.
    Les données (quêtes, XP...) ne sont jamais dans ce cache : une mise à jour ne les touche pas. */
-const VERSION = 'bestlife-5.1';
+const VERSION = 'bestlife-6.0';
 const FONTS = 'bestlife-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -28,6 +28,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  if (url.pathname.endsWith('/config.js')) {
+    e.respondWith(fetch(req).then(res => { if (res.ok) { const c = res.clone(); caches.open(VERSION).then(x => x.put(req, c)); } return res; })
+      .catch(() => caches.match(req).then(h => h || new Response('', { headers: { 'Content-Type': 'text/javascript' } }))));
+    return;
+  }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit ||
     fetch(req).catch(() => req.mode === 'navigate' ? caches.match('./index.html') : Response.error())));
 });

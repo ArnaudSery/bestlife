@@ -34,14 +34,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 header{background:var(--plum);color:#fff;padding-top:env(safe-area-inset-top)}
 header .wrap{padding:14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
 header h1{font-size:26px;flex:1}
-.chip{display:flex;align-items:center;gap:10px;background:#ffffff1a;border-radius:14px;padding:6px 12px 6px 6px}
+.sy{width:40px;height:40px;border:0;border-radius:12px;background:#ffffff1a;color:#fff;display:grid;place-items:center;cursor:pointer;position:relative;flex:none}.sy svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.sy::after{content:"";position:absolute;right:6px;bottom:7px;width:9px;height:9px;border-radius:50%;background:var(--d1);box-shadow:0 0 0 2px var(--plum)}.sy.pending::after,.sy.login::after{background:var(--d2)}.sy.err::after{background:var(--d4)}.sy.offline::after{background:#9a8aa3}.sy.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+.chip{display:flex;align-items:center;gap:10px;background:#ffffff1a;border-radius:14px;padding:6px 12px 6px 6px;border:0;color:#fff;cursor:pointer;text-align:left;max-width:60%}.chip.on{background:#ffffff33;box-shadow:inset 0 0 0 2px #ffffff80}.chip:focus-visible{outline:3px solid #fff;outline-offset:2px}.chip .nm{display:block;font-size:14px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{width:38px;height:38px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:18px}
 .chip small{display:block;font-size:12px;opacity:.85;line-height:1.2}
 .mini{width:84px;height:6px;border-radius:3px;background:#ffffff33;overflow:hidden;margin-top:3px}.mini i{display:block;height:100%;background:var(--xp)}
 #upd{display:none;background:var(--acc);color:#fff}#upd.on{display:block}
 #upd .wrap{padding:10px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
 </style>
-<header><div class="wrap"><h1 class="px">BestLife</h1><div class="chip" id="hero"></div></div></header>
+<header><div class="wrap"><h1 class="px">BestLife</h1><button id="sy" class="sy" data-act="sync" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.6 1.5A3.8 3.8 0 0 1 17.5 18z"/></svg></button><button class="chip" id="hero" data-act="tab" data-tab="hero" aria-label="Ma fiche de héros"></button></div></header>
 <div id="upd"><div class="wrap"><span>Nouvelle version disponible. Tes données restent intactes.</span><button class="btn on-dark sm" data-act="update">Mettre à jour</button></div></div>
 
 <style>
@@ -113,7 +114,7 @@ table.gains{width:100%;border-collapse:collapse;font-size:14px}.gains td{padding
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:10;padding-bottom:env(safe-area-inset-bottom)}
-nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav button{min-height:60px;border:0;background:none;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 nav button svg{width:22px;height:22px}
 nav button.on{color:var(--acc);font-weight:600}
@@ -122,7 +123,6 @@ nav button.on{color:var(--acc);font-weight:600}
 <button data-act="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Aujourd’hui</button>
 <button data-act="tab" data-tab="quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Quêtes</button>
 <button data-act="tab" data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>Courses</button>
-<button data-act="tab" data-tab="hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/></svg>Héros</button>
 <button data-act="tab" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Plus</button>
 </div></nav>
 
@@ -154,7 +154,7 @@ span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
 .filters{margin-top:14px;display:grid;gap:8px}.fchips{display:flex;gap:6px}.fchips button{width:40px;height:44px;border-radius:10px;border:3px solid transparent;background:var(--c);cursor:pointer;opacity:.55}.fchips button.on{opacity:1;border-color:var(--ink)}
 .heat{overflow-x:auto;padding-bottom:6px}.hm{display:grid;grid-template-columns:repeat(53,12px);column-gap:3px;font-size:10px;color:var(--mute);height:14px;width:max-content}.hm span{white-space:nowrap}
 .hg{display:grid;grid-template-columns:repeat(53,12px);gap:3px;width:max-content}.hw{display:grid;grid-template-rows:repeat(7,12px);gap:3px}.hg i,.hl i{display:block;width:12px;height:12px;border-radius:3px}
-.h0{background:var(--line)}.h1{background:#8b5cf64d}.h2{background:#8b5cf68c}.h3{background:#8b5cf6c4}.h4{background:#8b5cf6}.hf{background:transparent}
+.hx0{background:var(--line)}.hx1{background:#8b5cf64d}.hx2{background:#8b5cf68c}.hx3{background:#8b5cf6c4}.hx4{background:#8b5cf6}.hxf{background:transparent}
 .hl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mute);margin-top:6px}.hl span{display:inline-flex;align-items:center;gap:3px}
 .fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.chartbox{min-height:220px}.clegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}.clegend span{display:inline-flex;align-items:center;gap:6px}.clegend i{width:12px;height:4px;border-radius:2px;display:inline-block}
 .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ach{background:var(--panel);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:3px;opacity:.75}.ach .ico{width:40px;height:40px;background:var(--line);color:var(--mute);margin-bottom:4px}.ach strong{font-size:15px}.ach small{font-size:12px;color:var(--mute);line-height:1.3}
@@ -178,6 +178,13 @@ span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
 .stamp{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;background:#1f8f45e8;border-radius:20px;color:#fff;font-family:"Pixelify Sans",monospace;font-size:28px;text-align:center;animation:stamp .35s ease-out;z-index:2}
 .stamp small{font-family:Rubik,sans-serif;font-size:14px;opacity:.9}
 @keyframes stamp{from{transform:scale(1.3);opacity:0}}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calg .dh{font-size:12px;text-align:center;color:var(--mute);font-weight:600;padding-bottom:2px}
+.calg button{min-height:60px;border:0;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:6px 2px;cursor:pointer;color:var(--ink)}
+.calg button b{font-size:16px;font-weight:600;line-height:1.1;display:flex;flex-direction:column;align-items:center}.calg button b small{font-size:10px;font-weight:500;color:var(--mute)}
+.calg .mi{display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:center}.calg .mi svg{width:15px;height:15px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.calg .mi em{font-style:normal;font-size:10px;color:var(--acc);font-weight:700}
+.calg button.tdy{box-shadow:inset 0 0 0 2px var(--acc)}.calg button.past{opacity:.4;cursor:default}
+.calg button.on{background:var(--plum);color:#fff}.calg button.on b small{color:#ffffffb0}.calg button.on .mi svg{stroke:#fff}.calg button.on .mi em{color:#fff}
+.hname{display:flex;align-items:center;gap:6px}.hname input{background:transparent;border:0;border-bottom:2px dashed #ffffff55;border-radius:0;color:#fff;font-family:"Pixelify Sans",Rubik,monospace;font-weight:700;font-size:26px;padding:0;min-height:40px;width:100%}.hname input:focus{outline:none;border-bottom-color:#fff}.hname span{opacity:.7}
 .cal{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px}
 .cal button{flex:none;width:54px;min-height:72px;border:0;border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;scroll-snap-align:start;cursor:pointer;font-size:12px;color:var(--mute)}
 .cal button b{font-size:19px;color:var(--ink);font-weight:600}
@@ -193,9 +200,10 @@ form[data-m=weekly] .m-weekly,form[data-m=monthly] .m-monthly,form[data-m=yearly
 .save-row{position:sticky;bottom:-32px;background:var(--bg);padding:12px 0 4px;margin-top:16px;border-top:1px solid var(--line)}
 </style>
 <canvas id="fx" aria-hidden="true"></canvas>
+<script src="config.js"></script>
 <script>
 {
-const APP_VERSION='5.1';
+const APP_VERSION='6.0';
 const SCHEMA=7;
 /* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
 const DIFFS=['vert','jaune','orange','rouge'];
@@ -213,7 +221,7 @@ const IC={
  croix:{n:'Point de croix',s:'<path d="M5 5l4 4M9 5l-4 4M15 5l4 4M19 5l-4 4M5 15l4 4M9 15l-4 4M15 15l4 4M19 15l-4 4M10 10l4 4M14 10l-4 4"/>'},
  puce:{n:'Électronique',s:'<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>'},
  cle:{n:'Bidouillage',s:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'},
- escalade:{n:'Escalade',s:'<path d="M9 3h5a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path d="M18 9l-4 1.5"/><path d="M9 8v8"/>'},
+ escalade:{n:'Escalade',s:'<g transform="rotate(25 12 12)"><path d="M16.5 16v1a4.5 4.5 0 0 1-9 0V7a4.5 4.5 0 0 1 9 0v1"/><path d="M14.6 8.6l1.9 8"/></g>'},
  haltere:{n:'Musculation',s:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>'},
  manette:{n:'Jeu vidéo',s:'<path d="M6 8h12a4 4 0 0 1 4 4v1.5a2.5 2.5 0 0 1-4.6 1.4L16 13H8l-1.4 1.9A2.5 2.5 0 0 1 2 13.5V12a4 4 0 0 1 4-4z"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16" cy="11" r=".8"/><circle cx="18" cy="13" r=".8"/>'},
  ciseaux:{n:'Arts créatifs',s:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8L20 18M8.5 16.2L20 6"/>'},
@@ -234,6 +242,7 @@ const iconKey=o=>(o&&o.icon&&IC[o.icon])?o.icon:((GUESS.find(([r])=>r.test(norm(
 const ico=(o,bg)=>`<span class="ico${bg?'':' n'}"${bg?` style="background:${bg}"`:''} aria-hidden="true"><svg viewBox="0 0 24 24">${IC[iconKey(o)].s}</svg></span>`;
 const SKILLS=['Peinture','Impression 3D','Menuiserie','Diorama','Point de croix','Électronique','Bidouillage','Escalade','Musculation','Arts créatifs','Jeux vidéo','Ménage','Mariage','Association'];
 const DN=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const MABR=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const PER={week:{l:'Une fois par semaine',now:'cette semaine'},month:{l:'Une fois par mois',now:'ce mois-ci'},year:{l:'Une fois par an',now:'cette année'}};
 const T=(t,d)=>({title:t,diff:d});
@@ -308,10 +317,83 @@ function migrate(o){o=clone(o);const from=o.v||0;
  o.v=SCHEMA;return o}
 
 /* Stockage : uniquement sur ce téléphone */
-function save(){if(!lsSet('bl-data',JSON.stringify(Object.values(st.items))))toast('Mémoire du téléphone pleine : exporte une copie et supprime d’anciennes quêtes')}
-function put(o){st.items[o.id]=o;save()}
-function del(id){delete st.items[id];save()}
+function save(){if(!lsSet('bl-data',JSON.stringify(Object.values(st.items))))toast('Mémoire du téléphone pleine : exporte une copie et supprime d’anciennes quêtes');if(typeof syOn==='function'&&syOn()){lsSet('bl-dirty','1');if(SY.state!=='busy')setSy('pending');schedSync()}}
+function put(o){o.mt=Date.now();st.items[o.id]=o;save()}
+function del(id){delete st.items[id];const t=tombs();t[id]=Date.now();lsSet('bl-tomb',JSON.stringify(t));save()}
 function load(){let arr=[];try{arr=JSON.parse(lsGet('bl-data')||'[]')}catch(e){}st.items={};arr.forEach(d=>{if(d&&d.id&&!d.draft)st.items[d.id]=migrate(d)});if(!st.items.profile)st.items.profile=DEFP();save()}
+
+/* ===== Synchronisation avec Google Drive (dossier caché de l'appli) =====
+   L'appli marche toujours hors ligne : tout est d'abord enregistré sur l'appareil.
+   Quand internet est là, on récupère la version du Drive, on fusionne élément par élément
+   (le plus récent gagne, et une étape cochée d'un côté reste cochée), puis on renvoie le résultat. */
+const SY={tok:null,exp:0,busy:false,timer:null,state:''};
+const cid=()=>{const c=window.BESTLIFE_GOOGLE_CLIENT_ID||'';if(c&&!/^xxx/i.test(c)){lsSet('bl-cid',c);return c}return lsGet('bl-cid')||''};
+try{const t=JSON.parse(lsGet('bl-tok')||'null');if(t&&t.exp>Date.now()+60000){SY.tok=t.tok;SY.exp=t.exp}}catch(e){}
+const syOn=()=>!!lsGet('bl-acct')&&!!cid();
+const tokOk=()=>!!SY.tok&&SY.exp>Date.now()+60000;
+const SCOPES='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
+function loadGis(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>res();sc.onerror=()=>rej(new Error('gis'));document.head.appendChild(sc)})}
+/* Le jeton d'accès dure environ 1 h ; le redemander ouvre une petite fenêtre Google, donc seulement après un toucher */
+function getToken(interactive){
+ if(tokOk())return Promise.resolve(SY.tok);
+ if(!interactive)return Promise.reject(new Error('notoken'));
+ const go=()=>new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPES,hint:lsGet('bl-acct')||lsGet('bl-prevacct')||undefined,
+  callback:r=>{if(!r||r.error)return rej(new Error((r&&r.error)||'refus'));SY.tok=r.access_token;SY.exp=Date.now()+(+r.expires_in||3600)*1000;lsSet('bl-tok',JSON.stringify({tok:SY.tok,exp:SY.exp}));res(SY.tok)},
+  error_callback:e=>rej(new Error((e&&e.type)||'popup'))});c.requestAccessToken({prompt:lsGet('bl-acct')?'':'consent'})});
+ if(window.google&&google.accounts&&google.accounts.oauth2)return go();return loadGis().then(go)}
+async function gfetch(url,opt={}){const t=await getToken(false);const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+t}});
+ if(r.status===401){SY.tok=null;lsSet('bl-tok','');throw new Error('notoken')}if(!r.ok)throw new Error('http '+r.status);return r}
+const DAPI='https://www.googleapis.com/drive/v3/files',UAPI='https://www.googleapis.com/upload/drive/v3/files';
+async function remoteGet(){const r=await gfetch(DAPI+'?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent("name='bestlife.json'"));const j=await r.json();const f=j.files&&j.files[0];
+ if(!f)return{id:null,data:null};const d=await gfetch(DAPI+'/'+f.id+'?alt=media');return{id:f.id,data:await d.json()}}
+async function remotePut(id,data){const body=JSON.stringify(data);
+ if(id){await gfetch(UAPI+'/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});return id}
+ const b='bl'+nid(),meta=JSON.stringify({name:'bestlife.json',parents:['appDataFolder']});
+ const r=await gfetch(UAPI+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`});return(await r.json()).id}
+function tombs(){try{return JSON.parse(lsGet('bl-tomb')||'{}')||{}}catch(e){return{}}}
+/* Fusion de deux versions d'un même élément : n = la plus récente, o = l'autre */
+function mergeDoc(n,o){const m=clone(n);
+ if(m.kind==='project'){['tasks','prereqs'].forEach(L=>(m[L]||[]).forEach(t=>{const x=(o[L]||[]).find(z=>z.id===t.id);if(x&&x.done&&!t.done){t.done=true;t.doneAt=x.doneAt||t.doneAt||null}}));
+  if(o.status==='done'&&m.status!=='done'&&m.tasks.length&&m.tasks.every(t=>t.done)){m.status='done';m.doneAt=o.doneAt||today()}}
+ if(m.kind==='ritual'){const seen=new Set(m.done.map(x=>x.k));(o.done||[]).forEach(x=>{if(!seen.has(x.k)){m.done.push(x);seen.add(x.k)}});if(o.cur&&m.cur&&o.cur.k===m.cur.k)m.cur.ids=[...new Set([...m.cur.ids,...o.cur.ids])]}
+ if(m.kind==='profile'){const seen=new Set((m.flemme||[]).map(f=>f.date));(o.flemme||[]).forEach(f=>{if(!seen.has(f.date)){m.flemme.push(f);seen.add(f.date)}})}
+ return m}
+function mergeAll(L,LT,R,RT){const out={},T={...RT};for(const k in LT)T[k]=Math.max(T[k]||0,LT[k]);
+ new Set([...Object.keys(L),...Object.keys(R)]).forEach(id=>{const a=L[id],b=R[id];let m;
+  if(a&&b){m=(a.mt||0)>=(b.mt||0)?mergeDoc(a,b):mergeDoc(b,a)}else m=a||b;
+  if(id!=='profile'&&T[id]&&T[id]>=(m.mt||0))return;out[id]=m});
+ const lim=Date.now()-120*864e5;for(const k in T)if(T[k]<lim)delete T[k];return{items:out,tomb:T}}
+const SYL={ok:'Synchronisé',busy:'Synchronisation…',pending:'Modifications à synchroniser',login:'Touche pour synchroniser',offline:'Hors ligne : synchronisation au retour d’internet',err:'Échec, touche pour réessayer'};
+function setSy(s){if(s)SY.state=s;const b=$('#sy');if(!b)return;b.hidden=!syOn();b.className='sy '+SY.state;b.title=SYL[SY.state]||'';b.setAttribute('aria-label','Synchronisation : '+(SYL[SY.state]||''))}
+function schedSync(){clearTimeout(SY.timer);SY.timer=setTimeout(autoSync,12000)}
+function autoSync(){if(!syOn())return;if(!navigator.onLine){setSy('offline');return}if(st.sheet){schedSync();return}if(!tokOk()){setSy(lsGet('bl-dirty')?'login':SY.state||'login');return}sync(false)}
+async function sync(interactive){
+ if(SY.busy||!cid())return;if(!navigator.onLine){setSy('offline');if(interactive)toast('Pas de connexion : ce sera synchronisé au retour d’internet');return}
+ const tp=interactive?getToken(true):null;SY.busy=true;setSy('busy');
+ try{if(tp)await tp;
+  const rem=await remoteGet();const RD={},RT=(rem.data&&rem.data.tomb)||{};
+  ((rem.data&&rem.data.docs)||[]).forEach(d=>{if(d&&typeof d.id==='string'&&!d.draft&&['project','template','ritual','profile'].includes(d.kind))RD[d.id]=migrate(d)});
+  const LD={};Object.values(st.items).forEach(o=>{if(!o.draft)LD[o.id]=o});
+  const before=JSON.stringify(LD),m=mergeAll(LD,tombs(),RD,RT);
+  Object.values(st.items).forEach(o=>{if(o.draft)m.items[o.id]=o});if(!m.items.profile)m.items.profile=DEFP();
+  st.items=m.items;lsSet('bl-tomb',JSON.stringify(m.tomb));lsSet('bl-data',JSON.stringify(Object.values(st.items)));
+  await remotePut(rem.id,{app:'BestLife',schema:SCHEMA,at:new Date().toISOString(),docs:Object.values(m.items).filter(o=>!o.draft),tomb:m.tomb});
+  lsSet('bl-dirty','');lsSet('bl-lastsync',String(Date.now()));setSy('ok');
+  const after={};Object.values(st.items).forEach(o=>{if(!o.draft)after[o.id]=o});
+  if(JSON.stringify(after)!==before&&!st.sheet){render();if(interactive)toast('Synchronisé : données mises à jour')}else{if(interactive)toast('Synchronisé');if(st.tab==='more'&&!st.sheet)render()}
+ }catch(e){setSy(e.message==='notoken'?'login':'err');if(interactive)toast(e.message==='notoken'?'Connexion Google nécessaire':'Synchronisation impossible pour l’instant')}
+ finally{SY.busy=false}}
+async function afterLogin(){let email='';try{const r=await gfetch('https://www.googleapis.com/oauth2/v3/userinfo');email=((await r.json()).email||'').toLowerCase()}catch(e){toast('Connexion impossible pour l’instant');return}
+ const prev=lsGet('bl-prevacct'),hasData=all('project').length+all('ritual').length+all('template').length>0;
+ if(prev&&prev!==email&&hasData){st.pendingAcct=email;openSheet('acct');return}
+ lsSet('bl-acct',email);lsSet('bl-prevacct',email);setSy('busy');render();sync(false)}
+function logout(){try{if(window.google&&google.accounts&&SY.tok)google.accounts.oauth2.revoke(SY.tok,()=>{})}catch(e){}SY.tok=null;lsSet('bl-tok','');lsSet('bl-acct','');setSy('');render();toast('Déconnecté. Tes données restent sur cet appareil.')}
+function syncBlock(){const c=cid(),acct=lsGet('bl-acct'),last=lsGet('bl-lastsync');
+ if(!c)return`<p class="muted">Pour retrouver tes données sur tous tes appareils (téléphone, ordi, tablette) avec ton compte Google. Il faut d’abord une mise en place unique d’environ 15 minutes : suis la partie « Synchronisation » du README de ton dépôt GitHub.</p>`;
+ if(!acct||!syOn())return`<p class="muted">Connecte ton compte Google pour retrouver tes données sur tous tes appareils. L’appli continue de marcher sans internet : tout se synchronise dès que la connexion revient.</p><div class="row"><button class="btn" data-act="glogin" style="flex:1">Se connecter avec Google</button></div>`;
+ return`<p class="muted">Connecté avec <strong>${esc(acct)}</strong>. ${last?'Dernière synchronisation : '+esc(new Date(+last).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':'Pas encore synchronisé.'} Tes données sont dans un dossier caché de ton Google Drive, que seule BestLife peut lire.</p><div class="row"><button class="btn" data-act="sync" style="flex:1">Synchroniser maintenant</button><button class="btn ghost" data-act="glogout">Se déconnecter</button></div>`}
+addEventListener('online',()=>autoSync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoSync()});
 
 /* Rendez-vous : quand ont-ils lieu ? */
 function calStart(per,d){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(per==='week')t.setDate(t.getDate()-((t.getDay()+6)%7));else if(per==='month')t.setDate(1);else t.setMonth(0,1);return ymd(t)}
@@ -354,7 +436,7 @@ function stats(){
  return{xp,weeks,icons,days,ev,total:Object.values(xp).reduce((a,b)=>a+b,0)}}
 function act(fn,quiet){const b=stats();const r=fn();const a=stats();
  const hb=HR(b.total).n,ha=HR(a.total).n;let up=null;
- if(ha>hb)up='Héros niveau '+ha+' !';
+ if(ha>hb)up=heroName()+' passe niveau '+ha+' !';
  else{const k=Object.keys(a.xp).find(k=>SK(a.xp[k]).n>SK(b.xp[k]||0).n);if(k)up=k+' niveau '+SK(a.xp[k]).n+' !'}
  const gain=a.total-b.total;
  if(!quiet){if(up)toast(up,1);else if(gain>0){const k=Object.keys(a.xp).find(k=>a.xp[k]>(b.xp[k]||0));toast('+'+gain+' XP '+k)}}
@@ -449,7 +531,8 @@ function toggleRitual(rid,k,el){const r=clone(st.items[rid]);const on=!doneRec(r
 
 /* Vues */
 const dLabel=d=>`<span style="display:inline-flex;align-items:center;gap:6px"><span class="dot" style="background:${dc(d)}"></span>${DF[d]?DF[d].l:''}</span>`;
-function heroChip(s){const h=HR(s.total);$('#hero').innerHTML=`<span class="badge px">${h.n}</span><span><small>Héros niv. ${h.n}</small><span class="mini"><i style="width:${Math.round(100*h.into/h.need)}%"></i></span></span>`}
+const heroName=()=>(P().name||'').trim()||'Héros';
+function heroChip(s){const h=HR(s.total),c=$('#hero');c.classList.toggle('on',st.tab==='hero');c.innerHTML=`<span class="badge px">${h.n}</span><span style="min-width:0"><span class="nm">${esc(heroName())}</span><small>niveau ${h.n}</small><span class="mini"><i style="width:${Math.round(100*h.into/h.need)}%"></i></span></span>`}
 function render(){
  const s=stats();heroChip(s);
  const got=achieved(s);if(!st.ach)st.ach=got;else{got.forEach(id=>{if(!st.ach.has(id)){const a=ACH.find(x=>x.id===id);toast('Succès débloqué : '+a.n,1)}});st.ach=got}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
@@ -462,13 +545,15 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 const legend=()=>`<div class="legend">${DIFFS.map(d=>`<span>${dLabel(d)}</span>`).join('')}</div>`;
 function eventsOn(d){return all('ritual').filter(r=>occurs(r,d)).sort((a,b)=>a.title.localeCompare(b.title))}
 function calendar(){
- const t=new Date();const days=Array.from({length:21},(_,i)=>addDays(t,i));
- const strip=days.map((d,i)=>{const k=ymd(d),n=eventsOn(d).length;return`<button data-act="cal" data-d="${k}" class="${st.calSel===k?'on':''}" data-first="${i<5?1:0}" aria-label="${esc(fmt(k))}, ${n} rendez-vous">${i===0?'Auj.':DN[d.getDay()]}<b>${d.getDate()}</b><span class="dots">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('');
+ const t=new Date(),ts=today(),mon=addDays(t,-((t.getDay()+6)%7));
+ const strip=['L','M','M','J','V','S','D'].map(x=>`<span class="dh" aria-hidden="true">${x}</span>`).join('')+Array.from({length:21},(_,i)=>{const d=addDays(mon,i),k=ymd(d),ev=eventsOn(d),past=k<ts;
+  const mi=ev.slice(0,2).map(r=>`<svg viewBox="0 0 24 24">${IC[iconKey(r)].s}</svg>`).join('')+(ev.length>2?`<em>+${ev.length-2}</em>`:'');
+  return`<button data-act="cal" data-d="${k}" class="${st.calSel===k?'on':''}${k===ts?' tdy':''}${past?' past':''}"${past?' disabled':''} aria-label="${esc(fmt(k))}, ${ev.length} rendez-vous"><b>${d.getDate()===1||i===0?`<small>${MABR[d.getMonth()]}</small>`:''}${d.getDate()}</b><span class="mi">${mi}</span></button>`}).join('');
  const sd=pYmd(st.calSel),ev=eventsOn(sd);
  const list=ev.map(r=>`<div class="evt">${ico(r)}<span style="flex:1">${esc(r.title)}<br><span class="muted">${(r.extra||[]).includes(st.calSel)?'Ajouté ce jour-là':r.mode==='period'?PER[r.period].l+' : à faire à partir de ce jour':esc(describe(r))}</span></span>${ADJ.includes(r.mode)?`<button class="btn sm ghost" data-act="cskip" data-id="${r.id}" data-d="${st.calSel}" aria-label="Retirer ${esc(r.title)} ce jour-là">Pas ce jour</button>`:''}</div>`).join('');
  const addable=all('ritual').filter(r=>ADJ.includes(r.mode)&&!occurs(r,sd)).sort((a,b)=>a.title.localeCompare(b.title));
  const addSel=addable.length?`<select id="caladd" data-d="${st.calSel}" aria-label="Ajouter un rendez-vous ce jour-là" style="margin-top:8px"><option value="">+ Ajouter un rendez-vous ce jour-là…</option>${addable.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select>`:'';
- return`<div class="sec"><h3>Bientôt</h3><div class="cal">${strip}</div><p class="muted" style="margin:8px 0 4px">${esc((x=>x[0].toUpperCase()+x.slice(1))(pYmd(st.calSel).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})))}</p>${list||'<p class="muted">Rien de prévu ce jour-là.</p>'}${addSel}<p class="muted" style="margin:6px 0 0">Les jours changent cette semaine ? Retire ou ajoute un rendez-vous ici, sans toucher à ses jours habituels.</p></div>`}
+ return`<div class="sec"><h3>Bientôt</h3><div class="calg">${strip}</div><p class="muted" style="margin:8px 0 4px">${esc((x=>x[0].toUpperCase()+x.slice(1))(pYmd(st.calSel).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})))}</p>${list||'<p class="muted">Rien de prévu ce jour-là.</p>'}${addSel}<p class="muted" style="margin:6px 0 0">Les jours changent cette semaine ? Retire ou ajoute un rendez-vous ici, sans toucher à ses jours habituels.</p></div>`}
 function timeSel(){const v=lsGet('bl-time')||'';const[d,t]=v.split('|');return d===today()&&t?(t==='all'?'all':+t):'all'}
 const nextDur=(q,n)=>n.kind==='task'?(n.x.dur||30):n.kind==='single'?DEFDUR[q.diff]:15;
 function vToday(s){
@@ -522,10 +607,10 @@ function vShop(){
 function achGrid(s){const c=ctxOf(s);return ACH.map(a=>{const v=Math.min(a.v(c),a.g),ok=v>=a.g;return`<div class="ach${ok?' ok':''}"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24">${IC[a.ic].s}</svg></span><strong>${esc(a.n)}</strong><small>${esc(a.d)}</small>${ok?'<small class="okl">Débloqué</small>':`<span class="abar"><i style="width:${Math.round(100*v/a.g)}%"></i></span><small>${v}/${a.g}</small>`}</div>`}).join('')}
 /* Calendrier de l'année : une case par jour, plus elle est foncée, plus tu as fait de sessions */
 function heat(s){const t=new Date(),end=addDays(t,6-((t.getDay()+6)%7)),start=addDays(end,-7*53+1);let cols='',months='',pm=-1,tot=0;
- for(let w=0;w<53;w++){const mon=addDays(start,w*7);if(mon.getMonth()!==pm){if(w<51)months+=`<span style="grid-column:${w+1}/span 4">${MONTHS[mon.getMonth()].slice(0,4).replace(/\.$/,'')}</span>`;pm=mon.getMonth()}
-  let cells='';for(let d=0;d<7;d++){const day=addDays(start,w*7+d),k=ymd(day),n=s.days[k]||0;tot+=n;cells+=`<i class="h${day>t?'f':Math.min(n,4)}" title="${esc(fmt(k))} : ${n} session${n>1?'s':''}"></i>`}
+ for(let w=0;w<53;w++){const mon=addDays(start,w*7);if(mon.getMonth()!==pm){if(w<51)months+=`<span style="grid-column:${w+1}/span 4">${MABR[mon.getMonth()]}</span>`;pm=mon.getMonth()}
+  let cells='';for(let d=0;d<7;d++){const day=addDays(start,w*7+d),k=ymd(day),n=s.days[k]||0;tot+=n;cells+=`<i class="hx${day>t?'f':Math.min(n,4)}" title="${esc(fmt(k))} : ${n} session${n>1?'s':''}"></i>`}
   cols+=`<div class="hw">${cells}</div>`}
- return`<div class="heat" id="heat"><div class="hm">${months}</div><div class="hg">${cols}</div></div><div class="hl"><span>${tot} session${tot>1?'s':''} en 12 mois</span><span>Moins <i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> Plus</span></div>`}
+ return`<div class="heat" id="heat"><div class="hm">${months}</div><div class="hg">${cols}</div></div><div class="hl"><span>${tot} session${tot>1?'s':''} en 12 mois</span><span>Moins <i class="hx0"></i><i class="hx1"></i><i class="hx2"></i><i class="hx3"></i><i class="hx4"></i> Plus</span></div>`}
 /* Courbe : XP cumulée des 4 compétences principales sur les 12 dernières semaines */
 const CCOLS=['#8b5cf6','#3d9be0','#e0569b','#14b39a'];
 function chartData(s){const top=Object.entries(s.xp).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);const t=new Date(),mon=addDays(t,-((t.getDay()+6)%7));
@@ -542,7 +627,7 @@ function vHero(s){
  const h=HR(s.total);
  const sk=Object.entries(s.xp).filter(([,v])=>v>0).sort((m,n)=>n[1]-m[1]).map(([k,v])=>{const l=SK(v);return`<div class="skill"><div class="top">${ico(s.icons[k])}<strong>${esc(k)}</strong><span class="lv">niv. ${l.n}</span></div><div class="bar"><i style="width:${Math.round(100*l.into/l.need)}%"></i></div><span class="muted">${v} XP · encore ${l.left} XP pour le niveau ${l.n+1}</span></div>`}).join('');
  const tr=done().map(q=>`<div class="trophy">${ico(q,dc(q.diff))}<span style="flex:1"><strong>${esc(q.title)}</strong><br><span class="muted">${DF[q.diff].l} · ${q.tasks.length} étapes · ${esc(q.doneAt?fmt(q.doneAt):'')}</span></span><button class="btn sm ghost" data-act="open" data-id="${q.id}">Voir</button></div>`).join('');
- return`<div class="big"><span class="badge px">${h.n}</span><div style="flex:1"><h2 class="px" style="font-size:28px">Héros niveau ${h.n}</h2><div class="mini" style="width:100%;height:10px"><i style="width:${Math.round(100*h.into/h.need)}%"></i></div><small style="opacity:.85">${s.total} XP · encore ${h.left} XP avant le niveau ${h.n+1}</small></div></div>
+ return`<div class="big"><span class="badge px">${h.n}</span><div style="flex:1"><label class="hname"><input data-ch="heroname" value="${esc(heroName())}" maxlength="30" aria-label="Nom de ton héros" placeholder="Nom de ton héros"><span aria-hidden="true">✎</span></label><div class="px" style="font-size:20px;margin:2px 0 4px">Niveau ${h.n}</div><div class="mini" style="width:100%;height:10px"><i style="width:${Math.round(100*h.into/h.need)}%"></i></div><small style="opacity:.85">${s.total} XP · encore ${h.left} XP avant le niveau ${h.n+1}</small></div></div>
  <div class="sec"><h3>Ton année</h3>${heat(s)}</div>
  <div class="sec"><h3>Progression</h3>${Object.keys(s.xp).length?`<div class="fig chartbox"><svg id="chart" role="img" aria-label="XP cumulée par compétence sur 12 semaines"></svg></div><div class="clegend" id="clegend"></div>`:'<p class="muted">La courbe apparaîtra dès tes premiers XP.</p>'}</div>
  <div class="sec"><h3>Compétences</h3>${sk||'<p class="muted">Termine une étape pour gagner tes premiers XP.</p>'}</div>
@@ -563,6 +648,7 @@ function vMore(){
  <div class="sec"><h3>Réglages</h3>
  <div class="skill"><strong>Quêtes en avant</strong><p class="muted" style="margin:2px 0 8px">Le nombre de quêtes affichées dans « Ce soir ». Enregistré dès que tu touches + ou −.</p><div class="inline"><button class="btn ghost" data-act="slots" data-d="-1" aria-label="Une quête de moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${SL()}</span><button class="btn ghost" data-act="slots" data-d="1" aria-label="Une quête de plus">+</button></div></div>
  <div class="skill"><strong>Objectif de sessions par semaine</strong><p class="muted" style="margin:2px 0 8px">Une session = une étape, un rendez-vous ou 15 minutes de mode flemme. Sert à calculer ta série.</p><div class="inline"><button class="btn ghost" data-act="goal" data-d="-1" aria-label="Moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${p.goal}</span><button class="btn ghost" data-act="goal" data-d="1" aria-label="Plus">+</button></div></div></div>
+ <div class="sec"><h3>Synchronisation Google</h3>${syncBlock()}</div>
  <div class="sec"><h3>Copie de secours</h3><p class="muted">Tout est rangé sur ce téléphone, rien n’est envoyé ailleurs. Les mises à jour de l’appli ne touchent pas à tes données. Si tu désinstalles l’appli ou changes de téléphone, seule une copie de secours te permet de tout récupérer. ${last?'Dernière copie : '+esc(fmt(ymd(new Date(+last))))+'.':'Aucune copie pour l’instant.'}</p>
  <div class="row"><button class="btn" data-act="export">Exporter une copie</button><button class="btn ghost" data-act="import">Importer une copie</button></div></div>
  <p class="muted" style="margin-top:26px">BestLife ${APP_VERSION} · format de données v${SCHEMA}</p>`}
@@ -575,6 +661,7 @@ function dropSheet(){st.sheet=null;clearInterval(st.timer);st.timer=null;$('#she
 addEventListener('popstate',()=>{if(st.skipPop){st.skipPop=false;return}if(st.sheet){st.hist=false;closeSheet(true);return}
  if(st.tab!=='today'){st.tabHist=false;st.tab='today';lsSet('bl-tab','today');render();scrollTo(0,0)}});
 /* Onglets : depuis n'importe quel onglet, le retour ramène d'abord à Aujourd'hui */
+function openTab(t){setTab(t)}
 function setTab(t){
  if(t!==st.tab){
   if(t==='today'){if(st.tabHist){st.tabHist=false;st.skipPop=true;try{history.back()}catch(e){st.skipPop=false}}}
@@ -680,6 +767,7 @@ function renderSheet(){
   <p><strong>Sur Android</strong> : le fichier s’ouvre avec ton calendrier. Si Google Agenda ne le propose pas, envoie-le-toi par mail et importe-le sur calendar.google.com (Paramètres › Importer).</p>
   <p class="muted">Si tu l’ajoutes une deuxième fois, supprime d’abord les anciens rendez-vous BestLife de ton calendrier pour éviter les doublons.</p>
   <div class="row"><button class="btn" data-act="icsdl" style="flex:1">Créer le fichier</button></div>`}
+ else if(s.kind==='acct'){h=hd('Changer de compte')+`<p>Cet appareil contient des données d’un autre compte Google que <strong>${esc(st.pendingAcct||'')}</strong>.</p><p class="muted">Fusionner : elles seront ajoutées au compte ${esc(st.pendingAcct||'')}. Remplacer : cet appareil prend uniquement les données de ce compte (fais d’abord une copie de secours si tu veux garder les autres).</p><div class="row"><button class="btn" data-act="acctmerge" style="flex:1">Fusionner</button><button class="btn ghost" data-act="acctreplace">Remplacer</button></div>`}
  else if(s.kind==='export'){
   h=hd('Copie de secours')+`<p class="muted">Le fichier contient toutes tes quêtes, modèles et rendez-vous. Range-le hors du téléphone (Drive, mail, ordinateur).</p><div class="row"><button class="btn" data-act="dl" style="flex:1">Enregistrer le fichier</button></div><p class="muted" style="margin-top:16px">Ou copie le texte :</p><textarea id="exp" rows="5" readonly>${esc(exportText())}</textarea><div class="row"><button class="btn ghost" data-act="copy">Copier le texte</button></div>`}
  else if(s.kind==='import'){h=hd('Importer une copie')+`<p class="muted">Choisis un fichier de sauvegarde ou colle son texte (une copie d’une ancienne version marche aussi). Les éléments avec le même identifiant sont remplacés, les autres sont gardés.</p><form data-form="import"><input type="file" id="impf" accept=".json,.txt,application/json,text/plain"><textarea name="text" id="impt" rows="6" placeholder="Ou colle ta copie ici" style="margin-top:8px"></textarea><div class="row"><button class="btn" style="flex:1">Importer</button></div></form>`}
@@ -726,6 +814,11 @@ document.addEventListener('click',e=>{
  case'savet':{const t=clone(st.items[id]);if(!t.title.trim()){toast('Donne un nom à ton modèle');break}delete t.draft;put(t);st.sheet.creating=false;closeSheet();toast('Modèle enregistré');break}
  case'flemme':openSheet('flemme');break;
  case'hideinstall':lsSet('bl-hideinstall','1');render();break;
+ case'sync':if(!syOn()){openTab('more');break}sync(true);break;
+ case'glogin':getToken(true).then(afterLogin).catch(()=>toast('Connexion annulée'));break;
+ case'glogout':logout();break;
+ case'acctmerge':{const em=st.pendingAcct;lsSet('bl-acct',em);lsSet('bl-prevacct',em);st.sheet=null;dropSheet();render();sync(false);break}
+ case'acctreplace':{const em=st.pendingAcct;st.items={profile:DEFP()};lsSet('bl-tomb','{}');lsSet('bl-data',JSON.stringify(Object.values(st.items)));lsSet('bl-acct',em);lsSet('bl-prevacct',em);st.sheet=null;dropSheet();render();sync(false);break}
  case'update':if(window.__sw&&window.__sw.waiting)window.__sw.waiting.postMessage('skip');else location.reload();break;
  case'pre':togglePre(id,sub,b);reS();break;
  case'task':{const q=st.items[id],was=q.tasks.find(t=>t.id===sub);if(!was.done&&blocked(q)){e.preventDefault();toast('Remplis d’abord les prérequis');break}const r=toggleTask(id,sub,b);if(r==='finished'){dropSheet()}reS();break}
@@ -782,6 +875,7 @@ document.addEventListener('change',e=>{
  if(el.name==='ymonth'&&el.form){const sel=el.form.elements.yday,n=new Date(2024,+el.value,0).getDate(),cur=Math.min(+sel.value||1,n);sel.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}"${i+1===cur?' selected':''}>${String(i+1).padStart(2,'0')}</option>`).join('')}
  if(el.hasAttribute('data-skp')){const inp=el.parentElement.querySelector('input');if(el.value==='__new'){inp.hidden=false;inp.focus();return}inp.hidden=true;if(!el.dataset.ch)return}
  const k=el.dataset.ch;if(!k)return;
+ if(k==='heroname'){const p=clone(P());p.name=el.value.trim().slice(0,30);put(p);render();toast('Ton héros s’appelle '+heroName());return}
  if(k==='featnew'){if(st.sheet)st.sheet.feat=el.checked;return}
  if(k==='remind'){const p=clone(P());p.remind=el.value||'08:00';put(p);return}
  const p=clone(st.items[el.dataset.id]);if(!p)return;
@@ -805,11 +899,12 @@ const FORMS={
   act(()=>put({id:i,kind:'ritual',v:SCHEMA,title:d.title.trim(),skill,mode,days,mday:d.mday==='last'?'last':+d.mday||1,ymd:String(d.ymonth||1).padStart(2,'0')+'-'+String(d.yday||1).padStart(2,'0'),period:d.period||'week',start:mode==='period'?(d.start||today()):'',date:d.date||'',done:old?old.done:[],steps:(d.steps||'').split('\n').map(x=>x.trim()).filter(Boolean).map(t=>{const o=old&&(old.steps||[]).find(x=>x.title===t);return o?{id:o.id,title:t}:{id:nid(),title:t}}),extra:old?old.extra||[]:[],skip:old?old.skip||[]:[],cur:old?old.cur||null:null}),true);closeSheet();toast('Rendez-vous enregistré')},
  import(d){let o;try{o=JSON.parse(d.text)}catch(e){toast('Ce texte n’est pas une copie valide');return}
   const docs=(o&&Array.isArray(o.docs))?o.docs:null;if(!docs){toast('Ce texte n’est pas une copie BestLife');return}
-  let n=0;docs.forEach(x=>{if(x&&typeof x.id==='string'&&x.id.length<=80&&!x.draft&&['project','template','ritual','profile'].includes(x.kind)){st.items[x.id]=migrate(x);n++}});save();st.ach=null;closeSheet();toast(n+' éléments importés')}
+  let n=0;docs.forEach(x=>{if(x&&typeof x.id==='string'&&x.id.length<=80&&!x.draft&&['project','template','ritual','profile'].includes(x.kind)){const y=migrate(x);y.mt=Date.now();st.items[x.id]=y;n++}});save();st.ach=null;closeSheet();toast(n+' éléments importés')}
 };
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const fn=FORMS[f.dataset.form];if(fn)fn(Object.fromEntries(new FormData(f)),f)});
 
 load();render();
+if(cid()){if(navigator.onLine)loadGis().catch(()=>{});if(syOn()){setSy(lsGet('bl-dirty')?'pending':'ok');setTimeout(autoSync,1500)}}
 if(st.tab!=='today'){try{history.pushState({bl:'tab'},'');st.tabHist=true}catch(e){}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* Mises à jour : le service worker garde l'appli pour le hors-ligne et signale les nouvelles versions */
