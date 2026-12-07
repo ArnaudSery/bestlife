@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **5.0**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **5.1**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -76,6 +76,14 @@ Une appli installée depuis le navigateur ne peut pas programmer de notification
 À refaire après avoir ajouté ou modifié des rendez-vous. Supprime d'abord les anciens rendez-vous BestLife du calendrier pour éviter les doublons.
 
 ---
+
+## Nouveautés de la 5.1
+
+- **Rendez-vous à toucher** dans « Rendez-vous du jour » : sans étape, un toucher le valide (animation) et il disparaît jusqu'à la prochaine fois. Une erreur ? « Fait aujourd'hui » juste en dessous : touche-le pour l'annuler.
+- **Étapes dans les rendez-vous** (Plus › Rendez-vous, une par ligne) : le rendez-vous s'ouvre pour cocher les étapes, et il est validé à la dernière.
+- **Jours qui changent d'une semaine à l'autre** : dans le calendrier « Bientôt », touche un jour puis « Pas ce jour » pour retirer un rendez-vous, ou « + Ajouter un rendez-vous ce jour-là » pour en ajouter un. Les jours habituels ne bougent pas. Un rendez-vous peut aussi n'avoir aucun jour habituel : tu le places au fur et à mesure.
+- **« + Ajouter »** à côté de « Rendez-vous du jour » : pour un rendez-vous pas prévu aujourd'hui que tu fais quand même.
+- Ces ajustements sont aussi repris dans le fichier pour le calendrier du téléphone (à réexporter).
 
 ## Nouveautés de la 5.0
 
