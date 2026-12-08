@@ -1,7 +1,7 @@
 /* BestLife : garde l'appli sur le téléphone pour qu'elle marche sans connexion.
    À chaque nouvelle version, changer VERSION : le téléphone téléchargera la nouvelle appli.
    Les données (quêtes, XP...) ne sont jamais dans ce cache : une mise à jour ne les touche pas. */
-const VERSION = 'bestlife-6.4.1';
+const VERSION = 'bestlife-6.4.2';
 const FONTS = 'bestlife-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 

@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **6.4.1**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **6.4.2**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -107,6 +107,8 @@ Les mises à jour que tu déposes sur GitHub profitent à tout le monde.
 ---
 
 ## Nouveautés de la 6.4
+
+- 6.4.2 : correction. Valider l'étape « Courses » ne termine plus une quête qui n'a pas d'autre étape : la quête reste à faire, avec son bouton « Fait ».
 
 - Police plus lisible pour le nom de l'appli, les niveaux, l'XP, le minuteur et les pourcentages.
 - **Étape « Courses » automatique** : dès qu'une quête a des achats, une étape verte « Courses » apparaît en premier. La cocher coche tous les achats, et cocher tous les achats (par exemple dans l'onglet Courses) la coche.
