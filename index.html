@@ -148,6 +148,9 @@ span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
 .rc{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--acc);flex:none;display:grid;place-items:center;color:#fff;font-weight:700}.rc.on{background:var(--d1);border-color:var(--d1)}
 .rit.rleave{animation:rleave .95s ease-in forwards;overflow:hidden}@keyframes rleave{0%{transform:scale(1)}25%{transform:scale(1.03);background:#2fb35a33}70%{opacity:1;max-height:80px;margin-bottom:8px}100%{opacity:0;max-height:0;min-height:0;padding-top:0;padding-bottom:0;margin-bottom:0;transform:scale(.95)}}
 .donechips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.chipd{border:0;border-radius:999px;background:#2fb35a26;color:var(--ink);padding:6px 12px;min-height:34px;font-size:14px;cursor:pointer}
+.bcol{display:flex;flex-direction:column;gap:6px;flex:none}.ppbar{display:block;height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden;margin:6px 0 3px}.ppbar i{display:block;height:100%;background:var(--d1)}
+.sheet .ppbar,.step .ppbar{background:var(--line)}
+.step{flex-wrap:wrap}.ppl{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:0 0 2px 44px;font-size:13px;color:var(--mute)}.ppl label{display:flex;align-items:center;gap:6px;color:var(--ink)}.ppl input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}.ppl select{width:auto;min-height:32px;padding:2px 6px;font-size:14px}
 .dur{border:0;border-radius:8px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;padding:0 4px;min-height:30px;flex:none;cursor:pointer;white-space:nowrap;width:74px;text-align:center;text-align-last:center}.durs{flex:0 0 96px!important;width:96px}
 .wkrow{display:flex;align-items:center;gap:10px;margin-top:8px}.wkrow .wl{width:96px;flex:none;font-size:14px;color:var(--mute)}.wkrow .week{flex:1;margin:0}.wkrow .wn{width:44px;text-align:right;color:var(--acc);flex:none}.durr{font-size:12px;color:var(--mute);white-space:nowrap;flex:none;width:44px;text-align:right}
 .tchips{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}.tchips button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;cursor:pointer;white-space:nowrap}.tchips button.on{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:600}
@@ -206,12 +209,12 @@ form[data-m=weekly] .m-weekly,form[data-m=monthly] .m-monthly,form[data-m=yearly
 <script src="config.js"></script>
 <script>
 {
-const APP_VERSION='6.1';
+const APP_VERSION='6.3';
 const SCHEMA=7;
 /* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
 const DIFFS=['vert','jaune','orange','rouge'];
 const DF={vert:{l:'Facile',c:'var(--d1)',d:'Facile et rapide : un gain express'},jaune:{l:'Moyen',c:'var(--d2)',d:'Rapide mais pas si facile, ou facile mais un peu long'},orange:{l:'Difficile',c:'var(--d3)',d:'Demande de l’effort et du temps'},rouge:{l:'Épique',c:'var(--d4)',d:'Long et dur : une grosse session'}};
-const XP={step:{vert:5,jaune:10,orange:20,rouge:35},quest:{vert:10,jaune:20,orange:40,rouge:80},prereq:2,ritual:10,flemme:5};
+const XP={step:{vert:5,jaune:10,orange:20,rouge:35},quest:{vert:10,jaune:20,orange:40,rouge:80},prereq:2,ritual:10,flemme:5,tick:5};
 /* Durée estimée des étapes */
 const DURS=[15,30,60,120],DUR={15:'15 min',30:'30 min',60:'1 h',120:'2 h+'},DEFDUR={vert:15,jaune:30,orange:60,rouge:120};
 const SKILL_CURVE={base:80,g:1.25},HERO_CURVE={base:150,g:1.3};
@@ -248,13 +251,13 @@ const DN=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 const MABR=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const PER={week:{l:'Une fois par semaine',now:'cette semaine'},month:{l:'Une fois par mois',now:'ce mois-ci'},year:{l:'Une fois par an',now:'cette année'}};
-const T=(t,d)=>({title:t,diff:d});
+const T=(t,d)=>({title:t,diff:d}),Tp=(t,d,e)=>({title:t,diff:d,small:true,est:e});
 const SAMPLES=[
  {title:'Peindre une figurine',skill:'Peinture',diff:'jaune',tasks:[T('Nettoyer et ébavurer','vert'),T('Assembler','vert'),T('Sous-couche','vert'),T('Aplats de base','jaune'),T('Lavis','vert'),T('Éclaircissements / brossage à sec','orange'),T('Détails (yeux, métaux)','orange'),T('Socle','jaune'),T('Vernis','vert')],buys:[],others:[]},
  {title:'Imprimer une pièce 3D',skill:'Impression 3D',diff:'vert',tasks:[T('Trouver ou modéliser le fichier','jaune'),T('Trancher dans le slicer','vert'),T('Lancer l’impression','vert'),T('Retirer les supports','vert'),T('Poncer et finir','jaune')],buys:['Filament'],others:[]},
  {title:'Fabriquer un meuble en bois',skill:'Menuiserie',diff:'rouge',tasks:[T('Plan et cotes','jaune'),T('Liste de débit','vert'),T('Découpe','orange'),T('Ponçage','jaune'),T('Assemblage à blanc','orange'),T('Collage / vissage','orange'),T('Finition (huile ou vernis)','jaune')],buys:['Bois','Quincaillerie','Produit de finition'],others:['Libérer de la place dans l’atelier']},
  {title:'Diorama',skill:'Diorama',diff:'orange',tasks:[T('Croquis de la scène','vert'),T('Socle et relief','orange'),T('Éléments de décor','orange'),T('Peinture du décor','jaune'),T('Végétation et détails','jaune'),T('Placement des figurines','vert')],buys:['Flocage / herbes statiques'],others:[]},
- {title:'Broderie point de croix',skill:'Point de croix',diff:'jaune',tasks:[T('Préparer et centrer la toile','vert'),T('Quart haut gauche','jaune'),T('Quart haut droit','jaune'),T('Quart bas gauche','jaune'),T('Quart bas droit','jaune'),T('Contours et finitions','orange'),T('Mise en cadre','vert')],buys:['Fils','Toile'],others:[]}
+ {title:'Broderie point de croix',skill:'Point de croix',diff:'jaune',tasks:[T('Préparer et centrer la toile','vert'),Tp('Quart haut gauche','rouge',8),Tp('Quart haut droit','rouge',8),Tp('Quart bas gauche','rouge',8),Tp('Quart bas droit','rouge',8),T('Contours et finitions','orange'),T('Mise en cadre','vert')],buys:['Fils','Toile'],others:[]}
 ];
 
 const $=s=>document.querySelector(s);
@@ -281,7 +284,10 @@ const all=k=>Object.values(st.items).filter(o=>o.kind===k&&!o.draft);
 const active=()=>all('project').filter(p=>p.status==='active').sort((a,b)=>(a.activeAt||0)-(b.activeAt||0));
 const waiting=()=>all('project').filter(p=>p.status==='backlog').sort((a,b)=>(a.created||0)-(b.created||0));
 const done=()=>all('project').filter(p=>p.status==='done').sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
-const prog=p=>p.tasks.length?Math.round(100*p.tasks.filter(t=>t.done).length/p.tasks.length):0;
+/* Avancement : les étapes finies, plus la part faite des étapes à petits pas estimées */
+const prog=p=>p.tasks.length?Math.round(100*p.tasks.reduce((a,t)=>a+(t.done?1:t.small&&t.est?Math.min((t.sess||[]).length/t.est,.95):0),0)/p.tasks.length):0;
+const ppTxt=t=>{const n=(t.sess||[]).length;return t.est?`${n}/${t.est} séances`:`${n} séance${n>1?'s':''}`};
+const ppBar=t=>t.est?`<span class="ppbar"><i style="width:${Math.min(100,Math.round(100*(t.sess||[]).length/t.est))}%"></i></span>`:'';
 const blocked=p=>p.prereqs.some(x=>!x.done);
 
 /* Migrations : chaque élément porte sa version (v). Une nouvelle version de l'appli
@@ -356,7 +362,7 @@ async function remotePut(id,data){const body=JSON.stringify(data);
 function tombs(){try{return JSON.parse(lsGet('bl-tomb')||'{}')||{}}catch(e){return{}}}
 /* Fusion de deux versions d'un même élément : n = la plus récente, o = l'autre */
 function mergeDoc(n,o){const m=clone(n);
- if(m.kind==='project'){['tasks','prereqs'].forEach(L=>(m[L]||[]).forEach(t=>{const x=(o[L]||[]).find(z=>z.id===t.id);if(x&&x.done&&!t.done){t.done=true;t.doneAt=x.doneAt||t.doneAt||null}}));
+ if(m.kind==='project'){['tasks','prereqs'].forEach(L=>(m[L]||[]).forEach(t=>{const x=(o[L]||[]).find(z=>z.id===t.id);if(x&&x.done&&!t.done){t.done=true;t.doneAt=x.doneAt||t.doneAt||null}if(x&&(x.sess||[]).length>(t.sess||[]).length)t.sess=x.sess}));
   if(o.status==='done'&&m.status!=='done'&&m.tasks.length&&m.tasks.every(t=>t.done)){m.status='done';m.doneAt=o.doneAt||today()}}
  if(m.kind==='ritual'){const seen=new Set(m.done.map(x=>x.k));(o.done||[]).forEach(x=>{if(!seen.has(x.k)){m.done.push(x);seen.add(x.k)}});if(o.cur&&m.cur&&o.cur.k===m.cur.k)m.cur.ids=[...new Set([...m.cur.ids,...o.cur.ids])]}
  if(m.kind==='profile'){const seen=new Set((m.flemme||[]).map(f=>f.date));(o.flemme||[]).forEach(f=>{if(!seen.has(f.date)){m.flemme.push(f);seen.add(f.date)}})}
@@ -435,7 +441,7 @@ function stats(){
  const rweeks={};
  /* sess : 1 = session de quête (étape, quête sans étape, mode flemme), 'r' = rendez-vous validé */
  const add=(o,n,d,sess)=>{const sk=o.skill||o.title||'Divers';if(!icons[sk])icons[sk]=o;xp[sk]=(xp[sk]||0)+n;if(d){ev.push({d,sk,n});if(sess){const k=wk(pYmd(d)),W=sess==='r'?rweeks:weeks;W[k]=(W[k]||0)+1;days[d]=(days[d]||0)+1}}};
- all('project').forEach(p=>{p.tasks.forEach(t=>t.done&&add(p,XP.step[t.diff]||10,t.doneAt,1));p.prereqs.forEach(x=>x.done&&add(p,XP.prereq,x.doneAt));if(p.status==='done'){add(p,XP.quest[p.diff]||20,p.doneAt);if(!p.tasks.length)add(p,XP.step[p.diff]||10,p.doneAt,1)}});
+ all('project').forEach(p=>{p.tasks.forEach(t=>{if(t.done)add(p,XP.step[t.diff]||10,t.doneAt,1);(t.sess||[]).forEach(d=>add(p,XP.tick,d,1))});p.prereqs.forEach(x=>x.done&&add(p,XP.prereq,x.doneAt));if(p.status==='done'){add(p,XP.quest[p.diff]||20,p.doneAt);if(!p.tasks.length)add(p,XP.step[p.diff]||10,p.doneAt,1)}});
  all('ritual').forEach(r=>r.done.forEach(x=>add(r,XP.ritual,x.on,'r')));
  (P().flemme||[]).forEach(f=>add({skill:f.skill||'Divers'},XP.flemme,f.date,1));
  return{xp,weeks,rweeks,icons,days,ev,total:Object.values(xp).reduce((a,b)=>a+b,0)}}
@@ -498,6 +504,9 @@ const fx=(()=>{const c=$('#fx'),g=c.getContext('2d');let ps=[],run=false;const r
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
 
 /* Ce qui reste à faire ensuite, et sa difficulté (pour trier « Ce soir ») */
+/* Mode flemme : étapes faisables en 30 min (ou à petits pas), en commençant par la quête touchée il y a le plus longtemps */
+function flemmeList(){const c=active().map(q=>({q,n:nextOf(q)})).filter(x=>x.n.kind==='task');const el=c.filter(x=>x.n.x.small||(x.n.x.dur||30)<=30);
+ return(el.length?el:c).sort((a,b)=>(a.q.lastAt||0)-(b.q.lastAt||0)||(b.n.x.small?1:0)-(a.n.x.small?1:0)||(a.n.x.dur||30)-(b.n.x.dur||30))}
 function nextOf(q){const pre=q.prereqs.find(x=>!x.done);if(pre)return{kind:'pre',x:pre,diff:'vert'};const t=q.tasks.find(x=>!x.done);if(t)return{kind:'task',x:t,diff:t.diff};return q.tasks.length?{kind:'finish',diff:'vert'}:{kind:'single',diff:q.diff}}
 const rank=d=>Math.max(0,DIFFS.indexOf(d));
 
@@ -507,11 +516,16 @@ function celebrateQuest(res){fx.big();buzz();if(res.up)toast(res.up,1);toast('Qu
 let xpAcc=0,xpT=0;
 function xpPop(n){const e=$('#xpp');xpAcc+=n;e.textContent='+'+xpAcc+' XP';e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(xpT);xpT=setTimeout(()=>{e.classList.remove('on');xpAcc=0},1800)}
 /* Cocher une étape. Si c'était la dernière, la quête se termine toute seule. Renvoie 'done', 'undone', 'finished' ou false. */
+/* Étape à petits pas : une séance de plus */
+function tick(pid,tid,el){const p=clone(st.items[pid]);const t=p&&p.tasks.find(x=>x.id===tid);if(!t)return;if(blocked(p)){toast('Remplis d’abord les prérequis');return}
+ act(()=>{t.sess=[...(t.sess||[]),today()].slice(-500);p.lastAt=Date.now();put(p)});if(el){fx.at(el,30);buzz()}
+ if(t.est&&t.sess.length===+t.est)toast('Estimation atteinte : si l’étape est finie, touche « Fait »')}
+function untick(pid,tid){const p=clone(st.items[pid]);const t=p&&p.tasks.find(x=>x.id===tid);if(!t||!(t.sess||[]).length)return;act(()=>{t.sess=t.sess.slice(0,-1);put(p)},true)}
 function toggleTask(pid,tid,el){const p=clone(st.items[pid]);const t=p&&p.tasks.find(x=>x.id===tid);if(!t)return false;
  if(!t.done&&blocked(p)){toast('Remplis d’abord les prérequis');return false}
  const willDone=!t.done,fin=willDone&&!p.draft&&p.tasks.every(x=>x===t||x.done)&&p.status!=='done';
  const leaveRank=fin?rank(nextOf(st.items[pid]).diff):0;
- const res=act(()=>{t.done=willDone;t.doneAt=willDone?today():null;if(fin){p.status='done';p.doneAt=today()}if(!willDone&&p.status==='done'){p.status='backlog';p.doneAt=null}put(p)},fin);
+ const res=act(()=>{t.done=willDone;t.doneAt=willDone?today():null;p.lastAt=Date.now();if(fin){p.status='done';p.doneAt=today()}if(!willDone&&p.status==='done'){p.status='backlog';p.doneAt=null}put(p)},fin);
  if(willDone){buzz();if(el)fx.at(el,fin?20:45)}
  if(fin){st.leaving[pid]={r:leaveRank};setTimeout(()=>{delete st.leaving[pid];render()},1450);celebrateQuest(res);return'finished'}
  return willDone?'done':'undone'}
@@ -526,7 +540,7 @@ function autofill(){const free=SL()-active().length;if(free<=0){toast('Tous tes 
  pool.forEach(p=>{if(pick.length<free&&!pick.includes(p))pick.push(p)});
  pick.forEach((p,i)=>{const c=clone(p);c.status='active';c.activeAt=Date.now()+i;put(c)});toast(pick.length+' quête(s) mise(s) en avant');render()}
 function blankProject(){return{id:'p'+nid(),kind:'project',v:SCHEMA,draft:true,title:'',skill:'',diff:'jaune',icon:'',status:'backlog',created:Date.now(),note:'',tasks:[],prereqs:[]}}
-function applyTemplate(p,t){p.tasks=t.tasks.map(x=>({id:nid(),title:x.title,diff:x.diff||'jaune',dur:x.dur||DEFDUR[x.diff]||30,done:false}));p.prereqs=[...t.buys.map(x=>({id:nid(),title:x,type:'achat',done:false})),...t.others.map(x=>({id:nid(),title:x,type:'autre',done:false}))];p.skill=t.skill;p.diff=t.diff;p.icon=t.icon||'';if(!p.title)p.title=t.title;return p}
+function applyTemplate(p,t){p.tasks=t.tasks.map(x=>({id:nid(),title:x.title,diff:x.diff||'jaune',dur:x.dur||DEFDUR[x.diff]||30,small:!!x.small,est:x.est||0,done:false}));p.prereqs=[...t.buys.map(x=>({id:nid(),title:x,type:'achat',done:false})),...t.others.map(x=>({id:nid(),title:x,type:'autre',done:false}))];p.skill=t.skill;p.diff=t.diff;p.icon=t.icon||'';if(!p.title)p.title=t.title;return p}
 const ritIds=(r,k)=>r.cur&&r.cur.k===k?r.cur.ids:[];
 const prune=a=>(a||[]).filter(d=>d>=ymd(addDays(new Date(),-60)));
 function completeRitual(rid,k,el){const r=clone(st.items[rid]);if(doneRec(r,k))return;act(()=>{r.done=[...r.done,{k,on:today()}].slice(-500);r.cur=null;put(r)});st.rleave[rid]={k};if(el)fx.at(el,45);else fx.big();buzz();setTimeout(()=>{delete st.rleave[rid];render()},950)}
@@ -563,7 +577,7 @@ function calendar(){
  const addSel=addable.length?`<select id="caladd" data-d="${st.calSel}" aria-label="Ajouter un rendez-vous ce jour-là" style="margin-top:8px"><option value="">+ Ajouter un rendez-vous ce jour-là…</option>${addable.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select>`:'';
  return`<div class="sec"><h3>Bientôt</h3><div class="calg">${strip}</div><p class="muted" style="margin:8px 0 4px">${esc((x=>x[0].toUpperCase()+x.slice(1))(pYmd(st.calSel).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})))}</p>${list||'<p class="muted">Rien de prévu ce jour-là.</p>'}${addSel}<p class="muted" style="margin:6px 0 0">Les jours changent cette semaine ? Retire ou ajoute un rendez-vous ici, sans toucher à ses jours habituels.</p></div>`}
 function timeSel(){const v=lsGet('bl-time')||'';const[d,t]=v.split('|');return d===today()&&t?(t==='all'?'all':+t):'all'}
-const nextDur=(q,n)=>n.kind==='task'?(n.x.dur||30):n.kind==='single'?DEFDUR[q.diff]:15;
+const nextDur=(q,n)=>n.kind==='task'?(n.x.small?15:(n.x.dur||30)):n.kind==='single'?DEFDUR[q.diff]:15;
 function vToday(s){
  const p=P(),wc=s.weeks[wk()]||0;
  const shown=active().concat(done().filter(q=>st.leaving[q.id]));
@@ -578,6 +592,7 @@ function vToday(s){
  const cards=vis.map(({q,n})=>{const lv=!!st.leaving[q.id];let inner;
   if(lv)inner='';
   else if(n.kind==='pre')inner=`<div class="nextstep"><span class="t"><small>À préparer d’abord</small>${esc(n.x.title)}</span><button class="btn light" data-act="pre" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></div>`;
+  else if(n.kind==='task'&&n.x.small)inner=`<div class="nextstep"><span class="t"><small>${dLabel(n.diff)} · à petits pas</small>${esc(n.x.title)}${ppBar(n.x)}<small>${ppTxt(n.x)}</small></span><span class="bcol"><button class="btn light sm" data-act="tick" data-id="${q.id}" data-sub="${n.x.id}">J’ai avancé</button><button class="btn on-dark sm" data-act="donenext" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></span></div>`;
   else if(n.kind==='task')inner=`<div class="nextstep"><span class="t"><small>${dLabel(n.diff)} · ${DUR[n.x.dur]||''} · prochaine étape</small>${esc(n.x.title)}</span><button class="btn light" data-act="donenext" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></div>`;
   else if(n.kind==='finish')inner=`<div class="nextstep"><span class="t">Toutes les étapes sont faites</span><button class="btn light" data-act="finish" data-id="${q.id}">Terminer</button></div>`;
   else inner=`<div class="nextstep"><span class="t"><small>${dLabel(q.diff)} · ${DUR[DEFDUR[q.diff]]} · quête sans étape</small>Coche-la quand c’est fait</span><button class="btn light" data-act="finish" data-id="${q.id}">Fait</button></div>`;
@@ -591,7 +606,7 @@ function vToday(s){
  const chips=active().length?`<div class="tchips" role="group" aria-label="Temps disponible"><span class="muted">J’ai :</span>${[['all','Tout'],...DURS.map(d=>[d,DUR[d]])].map(([v,l])=>`<button data-act="time" data-v="${v}" class="${String(tm)===String(v)?'on':''}">${l}</button>`).join('')}</div>`:'';
  const hid=hidden?`<p class="muted">${live.length?'':'Aucune prochaine étape ne tient dans ce temps. Essaie le mode flemme ou choisis plus de temps. '}${hidden} quête${hidden>1?'s demandent':' demande'} plus de temps. <button class="lnk" data-act="time" data-v="all">Tout afficher</button></p>`:'';
  return ban+`<h2 style="font-size:28px;margin-bottom:8px">Ce soir</h2>${chips}${a.length?legend():''}${cards}${hid}${tm==='all'?slots:''}
- <div class="row" style="margin-top:4px"><button class="btn ghost" data-act="flemme" style="flex:1">Pas d’énergie ? Mode flemme : 15 minutes</button></div>
+ <div class="row" style="margin-top:4px"><button class="btn ghost" data-act="flemme" style="flex:1">Pas d’énergie ? Mode flemme : 30 minutes</button></div>
  <div class="sec"><h3>Rendez-vous du jour ${all('ritual').length?'<button class="btn sm ghost" data-act="radd">+ Ajouter</button>':''}</h3>${ritH||`<p class="muted">${doneT.length?'Tout est fait pour aujourd’hui. Bravo !':all('ritual').length?'Rien de prévu aujourd’hui.':'Rien de prévu aujourd’hui. Ajoute ton sport dans Plus › Rendez-vous.'}</p>`}${doneH}</div>
  ${calendar()}
  <div class="sec"><h3>Cette semaine</h3>${weekRow('Quêtes',wc,p.goal)}${weekRow('Rendez-vous',s.rweeks[wk()]||0,p.rgoal||3)}<p class="muted">Série de quêtes : ${streak(s.weeks)} semaine(s). Une semaine ratée est pardonnée chaque mois.</p></div>`}
@@ -602,7 +617,7 @@ function qList(){const L=qFiltered(),base={active:active(),backlog:waiting(),don
  return L.length?(f?`<p class="muted" style="margin:0 0 8px">${L.length} quête${L.length>1?'s':''} sur ${base}</p>`:'')+L.map(qItem).join(''):`<p class="muted">${f&&base?'Aucune quête ne correspond à ta recherche.':{active:'Aucune quête en avant. Choisis-en dans « En attente ».',backlog:'Aucune quête en attente. Note tes idées ci-dessus.',done:'Pas encore de trophée. Le premier arrive vite !'}[st.qtab]}</p>`}
 function vQuests(){
  const doms=[...new Set(all('project').map(p=>p.skill).filter(Boolean))].sort();
- return`<div class="seg">${[['backlog','En attente'],['active','En avant'],['done','Terminées']].map(([k,l])=>`<button data-act="qtab" data-q="${k}" class="${st.qtab===k?'on':''}">${l}</button>`).join('')}</div>
+ return`<div class="seg">${[['active','En avant'],['backlog','En attente'],['done','Terminées']].map(([k,l])=>`<button data-act="qtab" data-q="${k}" class="${st.qtab===k?'on':''}">${l}</button>`).join('')}</div>
  ${st.qtab==='backlog'?`<form class="inline" data-form="idea" style="margin-top:14px"><input name="title" placeholder="Une idée ? Note-la en 10 secondes" aria-label="Idée rapide" required><button class="btn">Ajouter</button></form>
  <div class="row"><button class="btn ghost" data-act="newq" style="flex:1">Nouvelle quête détaillée</button></div>`:''}${st.qtab==='active'&&active().length<SL()?`<div class="row"><button class="btn" data-act="autofill" style="flex:1">L’appli choisit</button></div>`:''}
  <div class="filters"><input type="search" id="qsearch" value="${esc(st.qs||'')}" placeholder="Rechercher une quête ou une étape" aria-label="Rechercher"><div class="inline" style="flex-wrap:wrap"><select id="qdom" aria-label="Filtrer par domaine" style="flex:1;min-width:140px"><option value="">Tous les domaines</option>${doms.map(d=>`<option value="${esc(d)}"${st.fdom===d?' selected':''}>${esc(d)}</option>`).join('')}</select><span class="fchips" role="group" aria-label="Filtrer par difficulté">${DIFFS.map(d=>`<button data-act="fdiff" data-v="${d}" class="${st.fdiff===d?'on':''}" style="--c:${dc(d)}" aria-label="${DF[d].l}" aria-pressed="${st.fdiff===d}"></button>`).join('')}</span></div></div>
@@ -656,7 +671,7 @@ function vMore(){
  ${ts.length?'':`<p class="muted">Aucun modèle pour l’instant.</p><button class="btn ghost" data-act="samples">Ajouter 5 modèles d’exemple</button>`}</div>
  <div class="sec"><h3>Réglages</h3>
  <div class="skill"><strong>Quêtes en avant</strong><p class="muted" style="margin:2px 0 8px">Le nombre de quêtes affichées dans « Ce soir ». Enregistré dès que tu touches + ou −.</p><div class="inline"><button class="btn ghost" data-act="slots" data-d="-1" aria-label="Une quête de moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${SL()}</span><button class="btn ghost" data-act="slots" data-d="1" aria-label="Une quête de plus">+</button></div></div>
- <div class="skill"><strong>Objectif de quêtes par semaine</strong><p class="muted" style="margin:2px 0 8px">Une session de quête = une étape terminée, une quête sans étape validée ou 15 minutes de mode flemme. Sert à calculer ta série.</p><div class="inline"><button class="btn ghost" data-act="goal" data-d="-1" aria-label="Moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${p.goal}</span><button class="btn ghost" data-act="goal" data-d="1" aria-label="Plus">+</button></div></div>
+ <div class="skill"><strong>Objectif de quêtes par semaine</strong><p class="muted" style="margin:2px 0 8px">Une session de quête = une étape terminée, une quête sans étape validée ou 30 minutes de mode flemme. Sert à calculer ta série.</p><div class="inline"><button class="btn ghost" data-act="goal" data-d="-1" aria-label="Moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${p.goal}</span><button class="btn ghost" data-act="goal" data-d="1" aria-label="Plus">+</button></div></div>
  <div class="skill"><strong>Objectif de rendez-vous par semaine</strong><p class="muted" style="margin:2px 0 8px">Compte les rendez-vous validés (pas leurs étapes).</p><div class="inline"><button class="btn ghost" data-act="rgoal" data-d="-1" aria-label="Moins">−</button><span class="px" style="font-size:28px;min-width:60px;text-align:center">${p.rgoal||3}</span><button class="btn ghost" data-act="rgoal" data-d="1" aria-label="Plus">+</button></div></div></div>
  <div class="sec"><h3>Synchronisation Google</h3>${syncBlock()}</div>
  <div class="sec"><h3>Copie de secours</h3><p class="muted">Tout est rangé sur ce téléphone, rien n’est envoyé ailleurs. Les mises à jour de l’appli ne touchent pas à tes données. Si tu désinstalles l’appli ou changes de téléphone, seule une copie de secours te permet de tout récupérer. ${last?'Dernière copie : '+esc(fmt(ymd(new Date(+last))))+'.':'Aucune copie pour l’instant.'}</p>
@@ -694,7 +709,10 @@ const diffSel=(v)=>`<select name="diff" style="width:auto;flex:none" aria-label=
 /* Liste d'étapes : en lecture (Aujourd'hui) on ne fait que cocher ; en édition on peut tout changer */
 const GRIP='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function stepRows(o,mode){const isP=o.kind==='project'&&!o.draft,nx=o.tasks.find(t=>!t.done),bl=isP&&blocked(o);
- return`<div class="steps" data-id="${o.id}">`+o.tasks.map((t,i)=>`<div data-tid="${t.id}" class="step${t.done?' done':''}${isP&&t===nx&&!bl?' next':''}">${mode==='edit'?`<span class="grip" aria-label="Maintenir et glisser pour déplacer">${GRIP}</span>`:''}${isP?`<input type="checkbox" data-act="task" data-id="${o.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait">`:''}${mode==='edit'?`<button class="sd" data-act="sdiff" data-id="${o.id}" data-sub="${t.id}" style="background:${dc(t.diff)}" aria-label="Difficulté : ${DF[t.diff].l}, toucher pour changer"></button>`:`<span class="sd" style="background:${dc(t.diff)}" title="${DF[t.diff].l}"></span>`}${mode==='edit'?`<select class="dur" data-ch="stepdur" data-id="${o.id}" data-sub="${t.id}" aria-label="Durée de l’étape">${DURS.map(d=>`<option value="${d}"${(t.dur||30)===d?' selected':''}>${DUR[d]}</option>`).join('')}</select>`:`<span class="durr">${DUR[t.dur]||''}</span>`}${mode==='edit'?`<input class="t stepin" data-ch="steptitle" data-id="${o.id}" data-sub="${t.id}" value="${esc(t.title)}" aria-label="Nom de l’étape" enterkeyhint="done"><button class="ib" data-act="task-del" data-id="${o.id}" data-sub="${t.id}" aria-label="Supprimer">×</button>`:`<span class="t">${esc(t.title)}</span>`}</div>`).join('')+'</div>'}
+ return`<div class="steps" data-id="${o.id}">`+o.tasks.map((t,i)=>`<div data-tid="${t.id}" class="step${t.done?' done':''}${isP&&t===nx&&!bl?' next':''}">${mode==='edit'?`<span class="grip" aria-label="Maintenir et glisser pour déplacer">${GRIP}</span>`:''}${isP?`<input type="checkbox" data-act="task" data-id="${o.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait">`:''}${mode==='edit'?`<button class="sd" data-act="sdiff" data-id="${o.id}" data-sub="${t.id}" style="background:${dc(t.diff)}" aria-label="Difficulté : ${DF[t.diff].l}, toucher pour changer"></button>`:`<span class="sd" style="background:${dc(t.diff)}" title="${DF[t.diff].l}"></span>`}${mode==='edit'?`<select class="dur" data-ch="stepdur" data-id="${o.id}" data-sub="${t.id}" aria-label="Durée de l’étape">${DURS.map(d=>`<option value="${d}"${(t.dur||30)===d?' selected':''}>${DUR[d]}</option>`).join('')}</select>`:`<span class="durr">${DUR[t.dur]||''}</span>`}${mode==='edit'?`<input class="t stepin" data-ch="steptitle" data-id="${o.id}" data-sub="${t.id}" value="${esc(t.title)}" aria-label="Nom de l’étape" enterkeyhint="done"><button class="ib" data-act="task-del" data-id="${o.id}" data-sub="${t.id}" aria-label="Supprimer">×</button>`:`<span class="t">${esc(t.title)}${t.small&&isP?`${ppBar(t)}<small class="muted">${ppTxt(t)}</small>`:''}</span>${t.small&&isP&&!t.done&&!bl?`<button class="btn sm ghost" data-act="tick" data-id="${o.id}" data-sub="${t.id}" aria-label="Une séance de plus">+1</button>`:''}`}${mode==='edit'?ppLine(o,t,isP):''}</div>`).join('')+'</div>'}
+/* Réglage « à petits pas » sous chaque étape, en édition */
+function ppLine(o,t,isP){const opts=['<option value="0">?</option>',...Array.from({length:39},(_,i)=>i+2).map(n=>`<option value="${n}"${+t.est===n?' selected':''}>${n}</option>`)].join('');
+ return`<div class="ppl"><label><input type="checkbox" data-ch="stepsmall" data-id="${o.id}" data-sub="${t.id}"${t.small?' checked':''}> À petits pas</label>${t.small?`<span>· environ <select data-ch="stepest" data-id="${o.id}" data-sub="${t.id}" aria-label="Nombre de séances estimé">${opts}</select> séances</span>${isP?`<span>· ${(t.sess||[]).length} faite${(t.sess||[]).length>1?'s':''}</span>${(t.sess||[]).length?`<button class="ib" data-act="untick" data-id="${o.id}" data-sub="${t.id}" aria-label="Retirer une séance">−1</button>`:''}`:''}`:''}</div>`}
 /* Glisser-déposer des étapes : on attrape la poignée à droite (marche au doigt et à la souris) */
 let drag=null;
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const row=g.closest('.step');drag={row,box:row.parentElement,y:e.clientY};row.classList.add('dragging');try{g.setPointerCapture(e.pointerId)}catch(err){}buzz()});
@@ -737,11 +755,11 @@ function renderSheet(){
   <div class="save-row"><div class="row" style="margin:0"><button class="btn" data-act="savemod" data-id="${p.id}" style="flex:1">Sauvegarder les modifications</button><button class="btn ghost" data-act="close">Annuler</button></div></div>`}`}
  else if(s.kind==='note'){const p=st.items[s.id];
   h=hd('Bien joué !')+`<p class="muted">Écris en une ligne la suite de « ${esc(p&&p.title)} » : demain tu reprendras sans réfléchir.</p><form data-form="note" data-id="${s.id}"><textarea name="note" placeholder="Ex. il reste le socle, peinture marron déjà sortie">${esc(p&&p.note)}</textarea><div class="row"><button class="btn" style="flex:1">Enregistrer</button><button type="button" class="btn ghost" data-act="close">Passer</button></div></form>`}
- else if(s.kind==='flemme'){const c=active().map(q=>({q,n:nextOf(q)})).filter(x=>x.n.kind==='task').sort((x,y)=>(x.n.x.dur||30)-(y.n.x.dur||30)||rank(x.n.diff)-rank(y.n.diff))[0];
-  const doneToday=(P().flemme||[]).some(f=>f.date===today());
-  h=hd('Juste 15 minutes')+(c?`<p>Ton étape la plus simple, déjà prête :</p><div class="step">${ico(c.q,dc(c.q.diff))}<span class="t"><strong>${esc(c.n.x.title)}</strong><br><span class="muted">${esc(c.q.title)} · ${DF[c.n.diff].l}</span></span></div>${c.q.note?`<p class="muted">Note : ${esc(c.q.note)}</p>`:''}
-  <div class="timer" id="clock">15:00</div><p class="muted" style="text-align:center">Tu as le droit d’arrêter quand le minuteur sonne. Ces 15 minutes comptent.</p>
-  <div class="row"><button class="btn" data-act="tstart" style="flex:1">Lancer le minuteur</button><button class="btn ghost" data-act="f15" data-id="${c.q.id}"${doneToday?' disabled':''}>${doneToday?'Déjà compté aujourd’hui':'J’ai fait mes 15 min'}</button><button class="btn ghost" data-act="fstep" data-id="${c.q.id}" data-sub="${c.n.x.id}">Étape terminée</button></div>`
+ else if(s.kind==='flemme'){const L=flemmeList(),c=L.length?L[(s.i||0)%L.length]:null;
+  const doneToday=(P().flemme||[]).some(f=>f.date===today()),sm=c&&c.n.x.small;
+  h=hd('Juste 30 minutes')+(c?`<p>${L.length>1?'Proposition : l’étape que tu n’as pas touchée depuis le plus longtemps.':'Ton étape du soir, déjà prête :'}</p><div class="step">${ico(c.q,dc(c.q.diff))}<span class="t"><strong>${esc(c.n.x.title)}</strong><br><span class="muted">${esc(c.q.title)} · ${DF[c.n.diff].l}${sm?' · à petits pas · '+ppTxt(c.n.x):''}</span>${sm?ppBar(c.n.x):''}</span>${L.length>1&&!st.timer?`<button class="btn sm ghost" data-act="fnext">Une autre</button>`:''}</div>${c.q.note?`<p class="muted">Note : ${esc(c.q.note)}</p>`:''}
+  <div class="timer" id="clock">30:00</div><p class="muted" style="text-align:center">Tu as le droit d’arrêter quand le minuteur sonne. Ces 30 minutes comptent.</p>
+  <div class="row"><button class="btn" data-act="tstart" style="flex:1">Lancer le minuteur</button><button class="btn ghost" data-act="f15" data-id="${c.q.id}" data-sub="${c.n.x.id}"${doneToday&&!sm?' disabled':''}>${doneToday&&!sm?'Déjà compté aujourd’hui':'J’ai fait mes 30 min'}</button><button class="btn ghost" data-act="fstep" data-id="${c.q.id}" data-sub="${c.n.x.id}">Étape terminée</button></div>`
   :`<p class="muted">Aucune étape prête dans tes quêtes en avant. Ce soir, repos sans culpabilité : c’est aussi ça, avancer.</p>`)}
  else if(s.kind==='template'){const t=st.items[s.id];if(!t){closeSheet();return}const cr=!!s.creating;
   h=`<div class="hd">${iconHead(t)}<input data-ch="title" data-id="${t.id}" value="${esc(t.title)}" placeholder="Nom du modèle" aria-label="Nom du modèle" style="font-weight:600;font-size:20px;flex:1"><button class="x" data-act="close" aria-label="${cr?'Annuler la création':'Annuler les modifications'}">×</button></div>${iconGrid(t)}
@@ -848,7 +866,7 @@ document.addEventListener('click',e=>{
  case'fdiff':st.fdiff=st.fdiff===b.dataset.v?'':b.dataset.v;render();break;
  case'sdiff':{const p=clone(st.items[id]);const t=p.tasks.find(x=>x.id===sub);if(!t)break;act(()=>{t.diff=DIFFS[(rank(t.diff)+1)%4];t.dur=DEFDUR[t.diff];put(p)},true);reS();break}
  case'mv':{const p=clone(st.items[id]);const i=p.tasks.findIndex(x=>x.id===sub),j=i+ +b.dataset.d;if(j<0||j>=p.tasks.length)break;[p.tasks[i],p.tasks[j]]=[p.tasks[j],p.tasks[i]];put(p);renderSheet();break}
- case'totpl':{const p=st.items[id];put({id:'t'+nid(),kind:'template',v:SCHEMA,title:p.title,skill:p.skill,icon:p.icon||'',diff:p.diff,tasks:p.tasks.map(t=>({id:nid(),title:t.title,diff:t.diff,dur:t.dur||30})),buys:p.prereqs.filter(x=>x.type==='achat').map(x=>x.title),others:p.prereqs.filter(x=>x.type!=='achat').map(x=>x.title)});toast('Modèle enregistré');break}
+ case'totpl':{const p=st.items[id];put({id:'t'+nid(),kind:'template',v:SCHEMA,title:p.title,skill:p.skill,icon:p.icon||'',diff:p.diff,tasks:p.tasks.map(t=>({id:nid(),title:t.title,diff:t.diff,dur:t.dur||30,small:!!t.small,est:t.est||0})),buys:p.prereqs.filter(x=>x.type==='achat').map(x=>x.title),others:p.prereqs.filter(x=>x.type!=='achat').map(x=>x.title)});toast('Modèle enregistré');break}
  case'rdone':completeRitual(id,b.dataset.k,b);render();break;
  case'rcheck':openSheet('rcheck',id,{k:b.dataset.k});break;
  case'rstep':{const fin=toggleRStep(id,b.dataset.k,sub,b);if(!fin)renderSheet();render();break}
@@ -870,8 +888,11 @@ document.addEventListener('click',e=>{
  case'icsdl':saveFile('bestlife-rendez-vous.ics',icsText(),'text/calendar',()=>toast('Fichier créé'));break;
  case'dl':saveFile('bestlife-sauvegarde-'+today()+'.json',exportText(),'application/json',()=>{lsSet('bl-lastbackup',String(Date.now()));toast('Copie enregistrée')});break;
  case'copy':{const t=$('#exp');t.select();const ok=()=>{lsSet('bl-lastbackup',String(Date.now()));toast('Copié ! Colle-le dans une note ou un mail')};try{navigator.clipboard.writeText(t.value).then(ok,()=>toast('Texte sélectionné : copie-le à la main'))}catch(err){toast('Texte sélectionné : copie-le à la main')}break}
- case'tstart':{if(st.timer)break;let left=900;b.textContent='En cours…';st.timer=setInterval(()=>{left--;const c=$('#clock');if(c)c.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(st.timer);st.timer=null;fx.big();toast('15 minutes faites !',1)}},1000);break}
- case'f15':{const p=st.items[id];if((P().flemme||[]).some(f=>f.date===today()))break;const pr=clone(P());act(()=>{pr.flemme=[...(pr.flemme||[]),{date:today(),skill:p.skill||p.title}].slice(-400);put(pr)});fx.at(b,40);closeSheet();break}
+ case'tstart':{if(st.timer)break;let left=1800;b.textContent='En cours…';st.timer=setInterval(()=>{left--;const c=$('#clock');if(c)c.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(st.timer);st.timer=null;fx.big();toast('30 minutes faites !',1)}},1000);break}
+ case'tick':tick(id,sub,b);render();if(st.sheet)renderSheet();break;
+ case'untick':untick(id,sub);renderSheet();render();break;
+ case'fnext':st.sheet.i=(st.sheet.i||0)+1;renderSheet();break;
+ case'f15':{const p=st.items[id];const ft=sub&&p.tasks.find(x=>x.id===sub);if(ft&&ft.small){tick(id,sub,b);closeSheet();break}if((P().flemme||[]).some(f=>f.date===today()))break;const pr=clone(P());act(()=>{pr.flemme=[...(pr.flemme||[]),{date:today(),skill:p.skill||p.title}].slice(-400);put(pr)});fx.at(b,40);closeSheet();break}
  case'fstep':{const r=toggleTask(id,sub,b);clearInterval(st.timer);st.timer=null;if(r==='done')openSheet('note',id);else if(r==='finished'){dropSheet();render()}break}
  }
 });
@@ -894,6 +915,8 @@ document.addEventListener('change',e=>{
  if(k==='applytpl'){const t=st.items[el.value];if(t){applyTemplate(p,t);put(p);renderSheet()}return}
  if(k==='title'){if(!el.value.trim()&&!p.draft)return;p.title=el.value.trim()}
  else if(k==='skill'){if(el.value==='__new')return;p.skill=el.value.trim()}
+ else if(k==='stepsmall'){const t=p.tasks.find(x=>x.id===el.dataset.sub);if(!t)return;t.small=el.checked}
+ else if(k==='stepest'){const t=p.tasks.find(x=>x.id===el.dataset.sub);if(!t)return;t.est=+el.value||0}
  else if(k==='stepdur'){const t=p.tasks.find(x=>x.id===el.dataset.sub);if(!t)return;t.dur=+el.value||30}
  else if(k==='steptitle'){const t=p.tasks.find(x=>x.id===el.dataset.sub);if(!t)return;if(!el.value.trim()){el.value=t.title;return}t.title=el.value.trim()}
  else if(k==='buys'||k==='others')p[k]=el.value.split('\n').map(x=>x.trim()).filter(Boolean);

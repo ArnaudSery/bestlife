@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **6.1**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **6.3**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -105,6 +105,17 @@ Tant que l'appli est en mode **Test**, ajoute l'adresse Gmail de chaque personne
 Les mises à jour que tu déposes sur GitHub profitent à tout le monde.
 
 ---
+
+## Nouveautés de la 6.3
+
+- **Étapes à petits pas** : dans une quête ou un modèle, coche « À petits pas » sous une étape longue qui avance par petites séances, et indique en combien de séances environ tu penses la finir. Sur « Ce soir », « J'ai avancé » ajoute une séance (5 XP, et ça compte dans les quêtes de la semaine) et remplit la jauge. « Fait » termine vraiment l'étape. La barre de la quête avance aussi un peu à chaque séance.
+- **Mode flemme qui tourne** : il propose d'abord l'étape de la quête que tu n'as pas touchée depuis le plus longtemps, parmi celles faisables en 30 minutes ou à petits pas. « Une autre » en propose une différente. Pour une étape à petits pas, « J'ai fait mes 30 min » ajoute une séance.
+- Le modèle d'exemple « Broderie point de croix » a ses 4 quarts à petits pas, environ 8 séances chacun.
+
+## Nouveautés de la 6.2
+
+- Onglet Quêtes : « En avant » revient en premier, mais le bouton du bas ouvre toujours directement « En attente ».
+- Le mode flemme passe à 30 minutes.
 
 ## Nouveautés de la 6.1
 
