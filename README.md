@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **6.4**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **6.4.1**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -111,7 +111,7 @@ Les mises à jour que tu déposes sur GitHub profitent à tout le monde.
 - Police plus lisible pour le nom de l'appli, les niveaux, l'XP, le minuteur et les pourcentages.
 - **Étape « Courses » automatique** : dès qu'une quête a des achats, une étape verte « Courses » apparaît en premier. La cocher coche tous les achats, et cocher tous les achats (par exemple dans l'onglet Courses) la coche.
 - **Les prérequis ne bloquent plus** les étapes. Un **cadenas** « N prérequis à remplir » sur la carte les signale : touche-le pour les cocher un par un.
-- Nouvelle icône d'escalade : une corde enroulée.
+- Nouvelle icône d'escalade : une corde roulée en diagonale, avec ses tours et ses deux boucles (6.4.1).
 
 ## Nouveautés de la 6.3
 
