@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **6.0**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **6.1**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -66,17 +66,6 @@ Une copie d'une ancienne version marche aussi : elle est convertie automatiqueme
 
 ---
 
-## Rappels des rendez-vous
-
-Une appli installée depuis le navigateur ne peut pas programmer de notifications toute seule. C'est donc le calendrier du téléphone qui s'en charge :
-1. Dans **Plus**, section Rendez-vous, choisis l'heure du rappel, puis touche **Ajouter au calendrier**.
-2. **iPhone** : « Enregistrer dans Fichiers », puis dans l'app Fichiers, touche le fichier et choisis « Tout ajouter ».
-3. **Android** : ouvre le fichier avec ton calendrier. Avec Google Agenda, importe-le sur calendar.google.com (Paramètres, Importer).
-
-À refaire après avoir ajouté ou modifié des rendez-vous. Supprime d'abord les anciens rendez-vous BestLife du calendrier pour éviter les doublons.
-
----
-
 ## Synchronisation Google (mise en place unique, environ 15 minutes)
 
 Elle permet de retrouver tes données sur ton téléphone, ton ordi et ta tablette. Elles sont rangées dans un dossier caché de ton Google Drive, que seule BestLife peut lire. L'appli continue de marcher sans internet : tout se synchronise dès que la connexion revient.
@@ -116,6 +105,14 @@ Tant que l'appli est en mode **Test**, ajoute l'adresse Gmail de chaque personne
 Les mises à jour que tu déposes sur GitHub profitent à tout le monde.
 
 ---
+
+## Nouveautés de la 6.1
+
+- Deux compteurs dans « Cette semaine » : les sessions de quêtes (étapes, quêtes sans étape, mode flemme) et les rendez-vous validés (sans compter leurs étapes). Chacun a son objectif dans Plus. La série se calcule sur les quêtes.
+- Le gain d'XP s'affiche en petit en haut à droite, et les gains rapprochés sont additionnés.
+- L'encart des rappels par le calendrier du téléphone a été retiré.
+- L'onglet Quêtes s'ouvre sur « En attente », où se trouvent l'idée rapide et la création de quête. « En avant » ne garde que « L'appli choisit ».
+- Étapes : changer la couleur règle aussi la durée (vert 15 min, jaune 30 min, orange 1 h, rouge 2 h+). La durée se choisit dans une liste, toujours de la même largeur.
 
 ## Nouveautés de la 6.0
 
