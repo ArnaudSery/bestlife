@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **6.4.2**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **6.5**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -105,6 +105,10 @@ Tant que l'appli est en mode **Test**, ajoute l'adresse Gmail de chaque personne
 Les mises à jour que tu déposes sur GitHub profitent à tout le monde.
 
 ---
+
+## Nouveautés de la 6.5
+
+- Écran Aujourd'hui allégé : les rendez-vous du jour passent en premier (une seule ligne s'il n'y en a pas), « Bientôt » est replié sur les 7 prochains jours (touche-le pour ouvrir le calendrier complet), une seule ligne pour les places libres, et la légende des couleurs est rangée dans le bouton « ? » à côté de « Ce soir ».
 
 ## Nouveautés de la 6.4
 

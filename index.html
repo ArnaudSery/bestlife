@@ -153,6 +153,12 @@ span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
 .step{flex-wrap:wrap}.ppl{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:0 0 2px 44px;font-size:13px;color:var(--mute)}.ppl label{display:flex;align-items:center;gap:6px;color:var(--ink)}.ppl input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}.ppl select{width:auto;min-height:32px;padding:2px 6px;font-size:14px}
 .lkic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;vertical-align:-2px;margin-right:3px}
 .lockchip{display:inline-flex;align-items:center;gap:4px;margin-top:10px;border:0;border-radius:999px;background:#f2c20033;color:#fff;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}.lockchip .lkic{width:15px;height:15px}
+.ttl{font-size:28px;margin-bottom:8px;display:flex;align-items:center;gap:10px}.help{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--mute);font:600 15px Rubik,sans-serif;cursor:pointer;flex:none}
+.rnone{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--panel);border-radius:12px;margin-bottom:14px}
+.slot{padding:10px 14px}
+.calfold{width:100%;border:0;background:var(--panel);border-radius:14px;padding:12px;cursor:pointer;text-align:left;color:var(--ink);display:block}.calfold .cft{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.calfold strong{font-size:18px}
+.cw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:10px;font-size:12px;color:var(--mute)}.cd b{font-size:16px;color:var(--ink);font-weight:600}.cd.tdy{box-shadow:inset 0 0 0 2px var(--acc)}
+.cd .mi{display:flex;gap:2px;min-height:15px}.cd .mi svg{width:14px;height:14px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.cd .mi em{font-style:normal;font-size:10px;color:var(--acc);font-weight:700}
 .dur{border:0;border-radius:8px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;padding:0 4px;min-height:30px;flex:none;cursor:pointer;white-space:nowrap;width:74px;text-align:center;text-align-last:center}.durs{flex:0 0 96px!important;width:96px}
 .wkrow{display:flex;align-items:center;gap:10px;margin-top:8px}.wkrow .wl{width:96px;flex:none;font-size:14px;color:var(--mute)}.wkrow .week{flex:1;margin:0}.wkrow .wn{width:44px;text-align:right;color:var(--acc);flex:none}.durr{font-size:12px;color:var(--mute);white-space:nowrap;flex:none;width:44px;text-align:right}
 .tchips{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}.tchips button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;cursor:pointer;white-space:nowrap}.tchips button.on{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:600}
@@ -211,7 +217,7 @@ form[data-m=weekly] .m-weekly,form[data-m=monthly] .m-monthly,form[data-m=yearly
 <script src="config.js"></script>
 <script>
 {
-const APP_VERSION='6.4.2';
+const APP_VERSION='6.5';
 const SCHEMA=8;
 /* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
 const DIFFS=['vert','jaune','orange','rouge'];
@@ -583,6 +589,9 @@ const legend=()=>`<div class="legend">${DIFFS.map(d=>`<span>${dLabel(d)}</span>`
 function eventsOn(d){return all('ritual').filter(r=>occurs(r,d)).sort((a,b)=>a.title.localeCompare(b.title))}
 function calendar(){
  const t=new Date(),ts=today(),mon=addDays(t,-((t.getDay()+6)%7));
+ if(!st.calOpen){const L=['D','L','M','M','J','V','S'];const row=Array.from({length:7},(_,i)=>{const d=addDays(t,i),ev=eventsOn(d);
+   return`<span class="cd${i===0?' tdy':''}"><small>${i===0?'Auj.':L[d.getDay()]}</small><b>${d.getDate()}</b><span class="mi">${ev.slice(0,2).map(r=>`<svg viewBox="0 0 24 24">${IC[iconKey(r)].s}</svg>`).join('')}${ev.length>2?`<em>+${ev.length-2}</em>`:''}</span></span>`}).join('');
+  return`<div class="sec"><button class="calfold" data-act="calopen" aria-expanded="false"><span class="cft"><strong>Bientôt</strong><span class="muted">Voir le calendrier ▾</span></span><span class="cw">${row}</span></button></div>`}
  const strip=['L','M','M','J','V','S','D'].map(x=>`<span class="dh" aria-hidden="true">${x}</span>`).join('')+Array.from({length:21},(_,i)=>{const d=addDays(mon,i),k=ymd(d),ev=eventsOn(d),past=k<ts;
   const mi=ev.slice(0,2).map(r=>`<svg viewBox="0 0 24 24">${IC[iconKey(r)].s}</svg>`).join('')+(ev.length>2?`<em>+${ev.length-2}</em>`:'');
   return`<button data-act="cal" data-d="${k}" class="${st.calSel===k?'on':''}${k===ts?' tdy':''}${past?' past':''}"${past?' disabled':''} aria-label="${esc(fmt(k))}, ${ev.length} rendez-vous"><b>${d.getDate()===1||i===0?`<small>${MABR[d.getMonth()]}</small>`:''}${d.getDate()}</b><span class="mi">${mi}</span></button>`}).join('');
@@ -590,7 +599,7 @@ function calendar(){
  const list=ev.map(r=>`<div class="evt">${ico(r)}<span style="flex:1">${esc(r.title)}<br><span class="muted">${(r.extra||[]).includes(st.calSel)?'Ajouté ce jour-là':r.mode==='period'?PER[r.period].l+' : à faire à partir de ce jour':esc(describe(r))}</span></span>${ADJ.includes(r.mode)?`<button class="btn sm ghost" data-act="cskip" data-id="${r.id}" data-d="${st.calSel}" aria-label="Retirer ${esc(r.title)} ce jour-là">Pas ce jour</button>`:''}</div>`).join('');
  const addable=all('ritual').filter(r=>ADJ.includes(r.mode)&&!occurs(r,sd)).sort((a,b)=>a.title.localeCompare(b.title));
  const addSel=addable.length?`<select id="caladd" data-d="${st.calSel}" aria-label="Ajouter un rendez-vous ce jour-là" style="margin-top:8px"><option value="">+ Ajouter un rendez-vous ce jour-là…</option>${addable.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select>`:'';
- return`<div class="sec"><h3>Bientôt</h3><div class="calg">${strip}</div><p class="muted" style="margin:8px 0 4px">${esc((x=>x[0].toUpperCase()+x.slice(1))(pYmd(st.calSel).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})))}</p>${list||'<p class="muted">Rien de prévu ce jour-là.</p>'}${addSel}<p class="muted" style="margin:6px 0 0">Les jours changent cette semaine ? Retire ou ajoute un rendez-vous ici, sans toucher à ses jours habituels.</p></div>`}
+ return`<div class="sec"><h3>Bientôt <button class="btn sm ghost" data-act="calopen" aria-expanded="true">Replier ▴</button></h3><div class="calg">${strip}</div><p class="muted" style="margin:8px 0 4px">${esc((x=>x[0].toUpperCase()+x.slice(1))(pYmd(st.calSel).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})))}</p>${list||'<p class="muted">Rien de prévu ce jour-là.</p>'}${addSel}<p class="muted" style="margin:6px 0 0">Les jours changent cette semaine ? Retire ou ajoute un rendez-vous ici, sans toucher à ses jours habituels.</p></div>`}
 function timeSel(){const v=lsGet('bl-time')||'';const[d,t]=v.split('|');return d===today()&&t?(t==='all'?'all':+t):'all'}
 const nextDur=(q,n)=>n.kind==='task'?(n.x.small?15:(n.x.dur||30)):n.kind==='single'?DEFDUR[q.diff]:15;
 function vToday(s){
@@ -613,16 +622,19 @@ function vToday(s){
   else inner=`<div class="nextstep"><span class="t"><small>${dLabel(q.diff)} · ${DUR[DEFDUR[q.diff]]} · quête sans étape</small>Coche-la quand c’est fait</span><button class="btn light" data-act="finish" data-id="${q.id}">Fait</button></div>`;
   const easy=!lv&&live.length>1&&live[0].q===q;
   return`<div class="qc${lv?' leave':''}">${lv?'<div class="stamp">Quête terminée !<small>Direction la vitrine des trophées</small></div>':''}${easy?'<span class="easiest">Le plus simple</span>':''}<button class="qhead" data-act="check" data-id="${q.id}">${ico(q,dc(q.diff))}<span class="b"><h2>${esc(q.title)}</h2><span class="meta">${DF[q.diff].l}${q.skill?' · '+esc(q.skill):''} · ${real(q).length?q.tasks.filter(t=>t.done).length+'/'+q.tasks.length+' étapes':'sans étape'}</span></span><span class="px pc">${q.tasks.length?prog(q)+'%':''}</span></button><span class="bar"><i style="width:${prog(q)}%"></i></span>${pend(q).length&&!lv?`<button class="lockchip" data-act="prelist" data-id="${q.id}">${LOCK}${pend(q).length} prérequis à remplir</button>`:''}${inner}${q.note&&!lv?`<p class="note">Note : ${esc(q.note)}</p>`:''}</div>`}).join('');
- const slots=Array.from({length:Math.max(0,SL()-active().length-Object.keys(st.leaving).length)},()=>`<div class="slot"><span class="muted">Emplacement libre</span><span class="row" style="margin:0"><button class="btn sm ghost" data-act="tab" data-tab="quests" data-q="backlog">Choisir</button><button class="btn sm" data-act="autofill">L’appli choisit</button></span></div>`).join('');
+ const nfree=Math.max(0,SL()-active().length-Object.keys(st.leaving).length);
+ const slots=nfree?`<div class="slot"><span class="muted">${nfree} place${nfree>1?'s':''} libre${nfree>1?'s':''}</span><span class="row" style="margin:0"><button class="btn sm ghost" data-act="tab" data-tab="quests" data-q="backlog">Choisir</button><button class="btn sm" data-act="autofill">L’appli choisit</button></span></div>`:'';
  const rit=all('ritual').map(r=>({r,s:st.rleave[r.id]?{k:st.rleave[r.id].k,lv:1}:todayState(r)})).filter(x=>x.s).sort((x,y)=>x.r.title.localeCompare(y.r.title));
  const ritH=rit.map(({r,s})=>{const n=r.steps.length,dn=ritIds(r,s.k).length;return`<button class="rit${s.lv?' rleave':''}" data-act="${n?'rcheck':'rdone'}" data-id="${r.id}" data-k="${s.k}">${ico(r)}<span class="t">${esc(r.title)}${s.lab?` <small class="muted">(${s.lab})</small>`:''}<small>${s.lv?'Fait ! À la prochaine fois':n?`${dn}/${n} étapes · toucher pour les cocher`:'Toucher quand c’est fait'}</small></span><span class="rc${s.lv?' on':''}" aria-hidden="true">${s.lv?'✓':''}</span></button>`}).join('');
  const ts=today(),doneT=all('ritual').flatMap(r=>r.done.filter(x=>x.on===ts&&!st.rleave[r.id]).map(x=>({r,k:x.k})));
  const doneH=doneT.length?`<div class="donechips"><span class="muted">Fait aujourd’hui (touche pour annuler) :</span>${doneT.map(({r,k})=>`<button class="chipd" data-act="rundo" data-id="${r.id}" data-k="${k}">✓ ${esc(r.title)}</button>`).join('')}</div>`:'';
  const chips=active().length?`<div class="tchips" role="group" aria-label="Temps disponible"><span class="muted">J’ai :</span>${[['all','Tout'],...DURS.map(d=>[d,DUR[d]])].map(([v,l])=>`<button data-act="time" data-v="${v}" class="${String(tm)===String(v)?'on':''}">${l}</button>`).join('')}</div>`:'';
  const hid=hidden?`<p class="muted">${live.length?'':'Aucune prochaine étape ne tient dans ce temps. Essaie le mode flemme ou choisis plus de temps. '}${hidden} quête${hidden>1?'s demandent':' demande'} plus de temps. <button class="lnk" data-act="time" data-v="all">Tout afficher</button></p>`:'';
- return ban+`<h2 style="font-size:28px;margin-bottom:8px">Ce soir</h2>${chips}${a.length?legend():''}${cards}${hid}${tm==='all'?slots:''}
+ const nR=all('ritual').length;
+ const ritSec=!nR?'':(ritH||doneH)?`<div class="sec" style="margin-top:0"><h3>Rendez-vous du jour <button class="btn sm ghost" data-act="radd">+ Ajouter</button></h3>${ritH||'<p class="muted">Tout est fait pour aujourd’hui. Bravo !</p>'}${doneH}</div>`
+  :`<div class="rnone"><span class="muted">Aucun rendez-vous aujourd’hui</span><button class="btn sm ghost" data-act="radd">+ Ajouter</button></div>`;
+ return ban+ritSec+`<div class="${nR?'sec':''}"><h2 class="ttl">Ce soir <button class="help" data-act="help" aria-label="Aide : couleurs et symboles">?</button></h2>${chips}${cards}${hid}${tm==='all'?slots:''}</div>
  <div class="row" style="margin-top:4px"><button class="btn ghost" data-act="flemme" style="flex:1">Pas d’énergie ? Mode flemme : 30 minutes</button></div>
- <div class="sec"><h3>Rendez-vous du jour ${all('ritual').length?'<button class="btn sm ghost" data-act="radd">+ Ajouter</button>':''}</h3>${ritH||`<p class="muted">${doneT.length?'Tout est fait pour aujourd’hui. Bravo !':all('ritual').length?'Rien de prévu aujourd’hui.':'Rien de prévu aujourd’hui. Ajoute ton sport dans Plus › Rendez-vous.'}</p>`}${doneH}</div>
  ${calendar()}
  <div class="sec"><h3>Cette semaine</h3>${weekRow('Quêtes',wc,p.goal)}${weekRow('Rendez-vous',s.rweeks[wk()]||0,p.rgoal||3)}<p class="muted">Série de quêtes : ${streak(s.weeks)} semaine(s). Une semaine ratée est pardonnée chaque mois.</p></div>`}
 const weekRow=(l,n,g)=>`<div class="wkrow"><span class="wl">${l}</span><div class="week">${Array.from({length:Math.max(g,n)},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div><span class="px wn">${n}/${g}</span></div>`;
@@ -800,6 +812,8 @@ function renderSheet(){
   <label class="f">Étapes (facultatif), une par ligne<textarea name="steps" rows="4" placeholder="Ex. Préparer le sac&#10;Échauffement&#10;Étirements">${esc((r.steps||[]).map(x=>x.title).join('\n'))}</textarea></label>
   <p class="muted" style="margin:6px 0 0">Avec des étapes, le rendez-vous s’ouvre pour les cocher une à une ; il est validé à la dernière.</p>
   <div class="row"><button class="btn" style="flex:1">Enregistrer</button>${s.id?(st.confirm?`<button type="button" class="btn" style="background:#b3261e" data-act="rdel" data-id="${s.id}">Confirmer</button>`:`<button type="button" class="btn ghost" data-act="askdel">Supprimer</button>`):''}</div></form>`}
+ else if(s.kind==='help'){h=hd('Comment lire l’écran')+`<h3 class="h3">Couleurs de difficulté</h3>${DIFFS.map(d=>`<p style="margin:6px 0;display:flex;gap:10px;align-items:center"><span class="dot" style="background:${dc(d)};width:16px;height:16px;border-radius:5px"></span><span><strong>${DF[d].l}</strong> · ${DF[d].d} · ${DUR[DEFDUR[d]]} par défaut</span></p>`).join('')}
+  <h3 class="h3">Symboles</h3><p style="margin:6px 0">${LOCK} <strong>Prérequis</strong> : des choses à préparer ou à acheter. Touche le cadenas pour les cocher.</p><p style="margin:6px 0"><strong>À petits pas</strong> : une longue étape qui avance par séances. « J’ai avancé » remplit sa jauge.</p><p style="margin:6px 0"><strong>J’ai : 15 min / 30 min…</strong> : ne garde que les quêtes dont la prochaine étape tient dans ce temps.</p><p style="margin:6px 0"><strong>Le plus simple</strong> : la quête la plus facile à avancer ce soir.</p>`}
  else if(s.kind==='prelist'){const p=st.items[s.id];if(!p){closeSheet();return}const P_=pend(p),D_=p.prereqs.filter(x=>x.done);
   h=hd('Prérequis',ico(p,dc(p.diff)))+`<p class="muted">${esc(p.title)} · coche ce qui est fait. Les achats cochés valident aussi l’étape « Courses ».</p>`+(P_.length?P_.map(x=>`<label class="check"><input type="checkbox" data-act="pre" data-id="${p.id}" data-sub="${x.id}"><span class="t">${esc(x.title)} <small class="muted">${x.type==='achat'?'achat':''}</small></span></label>`).join(''):'<p><strong>Tout est prêt !</strong></p>')+(D_.length?`<p class="muted" style="margin-top:14px">Déjà fait :</p>`+D_.map(x=>`<label class="check done"><input type="checkbox" checked data-act="pre" data-id="${p.id}" data-sub="${x.id}"><span class="t">${esc(x.title)}</span></label>`).join(''):'')}
  else if(s.kind==='rcheck'){const r=st.items[s.id];if(!r){closeSheet();return}const ids=ritIds(r,s.k);
@@ -885,6 +899,8 @@ document.addEventListener('click',e=>{
  case'mv':{const p=clone(st.items[id]);const i=p.tasks.findIndex(x=>x.id===sub),j=i+ +b.dataset.d;if(j<0||j>=p.tasks.length)break;[p.tasks[i],p.tasks[j]]=[p.tasks[j],p.tasks[i]];put(p);renderSheet();break}
  case'totpl':{const p=st.items[id];put({id:'t'+nid(),kind:'template',v:SCHEMA,title:p.title,skill:p.skill,icon:p.icon||'',diff:p.diff,tasks:p.tasks.map(t=>({id:nid(),title:t.title,diff:t.diff,dur:t.dur||30,small:!!t.small,est:t.est||0})),buys:p.prereqs.filter(x=>x.type==='achat').map(x=>x.title),others:p.prereqs.filter(x=>x.type!=='achat').map(x=>x.title)});toast('Modèle enregistré');break}
  case'rdone':completeRitual(id,b.dataset.k,b);render();break;
+ case'help':openSheet('help');break;
+ case'calopen':st.calOpen=!st.calOpen;render();break;
  case'prelist':openSheet('prelist',id);break;
  case'rcheck':openSheet('rcheck',id,{k:b.dataset.k});break;
  case'rstep':{const fin=toggleRStep(id,b.dataset.k,sub,b);if(!fin)renderSheet();render();break}
