@@ -157,6 +157,7 @@ span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
 .rnone{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--panel);border-radius:12px;margin-bottom:14px}
 .slot{padding:10px 14px}
 .calfold{width:100%;border:0;background:var(--panel);border-radius:14px;padding:12px;cursor:pointer;text-align:left;color:var(--ink);display:block}.calfold .cft{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.calfold strong{font-size:18px}
+.cw button.cd{border:0;background:var(--panel);cursor:pointer;min-height:64px}.cw button.cd.on{background:var(--plum);color:#ffffffb0}.cw button.cd.on b{color:#fff}.cw button.cd.on .mi svg{stroke:#fff}
 .cw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:10px;font-size:12px;color:var(--mute)}.cd b{font-size:16px;color:var(--ink);font-weight:600}.cd.tdy{box-shadow:inset 0 0 0 2px var(--acc)}
 .cd .mi{display:flex;gap:2px;min-height:15px}.cd .mi svg{width:14px;height:14px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.cd .mi em{font-style:normal;font-size:10px;color:var(--acc);font-weight:700}
 .dur{border:0;border-radius:8px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;padding:0 4px;min-height:30px;flex:none;cursor:pointer;white-space:nowrap;width:74px;text-align:center;text-align-last:center}.durs{flex:0 0 96px!important;width:96px}
@@ -217,7 +218,7 @@ form[data-m=weekly] .m-weekly,form[data-m=monthly] .m-monthly,form[data-m=yearly
 <script src="config.js"></script>
 <script>
 {
-const APP_VERSION='6.5';
+const APP_VERSION='6.6';
 const SCHEMA=8;
 /* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
 const DIFFS=['vert','jaune','orange','rouge'];
@@ -296,7 +297,7 @@ const done=()=>all('project').filter(p=>p.status==='done').sort((a,b)=>(b.doneAt
 /* L'étape « Courses » prépare la quête mais ne la constitue pas : une quête sans autre étape reste à faire */
 const real=p=>p.tasks.filter(t=>!t.shop);
 const prog=p=>!real(p).length&&p.tasks.length?(p.status==='done'?100:Math.round(50*p.tasks.filter(t=>t.done).length/p.tasks.length)):p.tasks.length?Math.round(100*p.tasks.reduce((a,t)=>a+(t.done?1:t.small&&t.est?Math.min((t.sess||[]).length/t.est,.95):0),0)/p.tasks.length):0;
-const ppTxt=t=>{const n=(t.sess||[]).length;return t.est?`${n}/${t.est} séances`:`${n} séance${n>1?'s':''}`};
+const ppTxt=t=>{const n=(t.sess||[]).length;return t.est?`${n}/${t.est} sessions`:`${n} session${n>1?'s':''}`};
 const ppBar=t=>t.est?`<span class="ppbar"><i style="width:${Math.min(100,Math.round(100*(t.sess||[]).length/t.est))}%"></i></span>`:'';
 const blocked=()=>false; /* les prérequis ne bloquent plus les étapes : un cadenas les signale */
 const pend=p=>p.prereqs.filter(x=>!x.done);
@@ -505,7 +506,7 @@ const ACH=[
  {id:'lvl10',n:'Maître',d:'Monter une compétence au niveau 10',ic:'etoile',g:10,v:c=>c.maxLvl},
  {id:'paint',n:'Pinceau d’or',d:'Terminer 10 quêtes de peinture',ic:'palette',g:10,v:c=>c.qBy('peint')},
  {id:'wood',n:'Ébéniste',d:'Terminer 3 quêtes de menuiserie',ic:'buche',g:3,v:c=>c.qBy('menuis')},
- {id:'climb',n:'Grimpeur',d:'Faire 20 séances d’escalade',ic:'escalade',g:20,v:c=>c.rBy('escal')},
+ {id:'climb',n:'Grimpeur',d:'Faire 20 sessions d’escalade',ic:'escalade',g:20,v:c=>c.rBy('escal')},
  {id:'rit50',n:'Fidèle au poste',d:'Faire 50 rendez-vous',ic:'maison',g:50,v:c=>c.rit},
  {id:'flemme',n:'Petits pas',d:'Faire 5 fois le mode flemme',ic:'etoile',g:5,v:c=>c.flemme},
  {id:'backup',n:'Prévoyant',d:'Faire une copie de secours',ic:'livre',g:1,v:c=>c.backup}];
@@ -526,8 +527,8 @@ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
 
 /* Ce qui reste à faire ensuite, et sa difficulté (pour trier « Ce soir ») */
 /* Mode flemme : étapes faisables en 30 min (ou à petits pas), en commençant par la quête touchée il y a le plus longtemps */
-function flemmeList(){const c=active().map(q=>({q,n:nextOf(q)})).filter(x=>x.n.kind==='task');const el=c.filter(x=>x.n.x.small||(x.n.x.dur||30)<=30);
- return(el.length?el:c).sort((a,b)=>(a.q.lastAt||0)-(b.q.lastAt||0)||(b.n.x.small?1:0)-(a.n.x.small?1:0)||(a.n.x.dur||30)-(b.n.x.dur||30))}
+function flemmeList(){const c=active().map(q=>({q,n:nextOf(q)})).filter(x=>x.n.kind==='task');const el=c.filter(x=>x.n.x.small||x.n.x.diff==='vert'||x.n.x.diff==='jaune');
+ return(el.length?el:c).sort((a,b)=>(a.q.lastAt||0)-(b.q.lastAt||0)||(b.n.x.small?1:0)-(a.n.x.small?1:0)||rank(a.n.x.diff)-rank(b.n.x.diff))}
 function nextOf(q){const t=q.tasks.find(x=>!x.done);if(t)return{kind:'task',x:t,diff:t.diff};return real(q).length?{kind:'finish',diff:'vert'}:{kind:'single',diff:q.diff}}
 const rank=d=>Math.max(0,DIFFS.indexOf(d));
 
@@ -537,7 +538,7 @@ function celebrateQuest(res){fx.big();buzz();if(res.up)toast(res.up,1);toast('Qu
 let xpAcc=0,xpT=0;
 function xpPop(n){const e=$('#xpp');xpAcc+=n;e.textContent='+'+xpAcc+' XP';e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(xpT);xpT=setTimeout(()=>{e.classList.remove('on');xpAcc=0},1800)}
 /* Cocher une étape. Si c'était la dernière, la quête se termine toute seule. Renvoie 'done', 'undone', 'finished' ou false. */
-/* Étape à petits pas : une séance de plus */
+/* Étape à petits pas : une session de plus */
 function tick(pid,tid,el){const p=clone(st.items[pid]);const t=p&&p.tasks.find(x=>x.id===tid);if(!t)return;if(blocked(p)){toast('Remplis d’abord les prérequis');return}
  act(()=>{t.sess=[...(t.sess||[]),today()].slice(-500);p.lastAt=Date.now();put(p)});if(el){fx.at(el,30);buzz()}
  if(t.est&&t.sess.length===+t.est)toast('Estimation atteinte : si l’étape est finie, touche « Fait »')}
@@ -589,18 +590,22 @@ const legend=()=>`<div class="legend">${DIFFS.map(d=>`<span>${dLabel(d)}</span>`
 function eventsOn(d){return all('ritual').filter(r=>occurs(r,d)).sort((a,b)=>a.title.localeCompare(b.title))}
 function calendar(){
  const t=new Date(),ts=today(),mon=addDays(t,-((t.getDay()+6)%7));
- if(!st.calOpen){const L=['D','L','M','M','J','V','S'];const row=Array.from({length:7},(_,i)=>{const d=addDays(t,i),ev=eventsOn(d);
-   return`<span class="cd${i===0?' tdy':''}"><small>${i===0?'Auj.':L[d.getDay()]}</small><b>${d.getDate()}</b><span class="mi">${ev.slice(0,2).map(r=>`<svg viewBox="0 0 24 24">${IC[iconKey(r)].s}</svg>`).join('')}${ev.length>2?`<em>+${ev.length-2}</em>`:''}</span></span>`}).join('');
-  return`<div class="sec"><button class="calfold" data-act="calopen" aria-expanded="false"><span class="cft"><strong>Bientôt</strong><span class="muted">Voir le calendrier ▾</span></span><span class="cw">${row}</span></button></div>`}
+ const sd=pYmd(st.calSel);
+ if(!st.calOpen){const L=['D','L','M','M','J','V','S'];const row=Array.from({length:7},(_,i)=>{const d=addDays(t,i),k=ymd(d),ev=eventsOn(d);
+   return`<button class="cd${i===0?' tdy':''}${st.calSel===k?' on':''}" data-act="cal" data-d="${k}" aria-label="${esc(fmt(k))}, ${ev.length} rendez-vous"><small>${i===0?'Auj.':L[d.getDay()]}</small><b>${d.getDate()}</b><span class="mi">${ev.slice(0,2).map(r=>`<svg viewBox="0 0 24 24">${IC[iconKey(r)].s}</svg>`).join('')}${ev.length>2?`<em>+${ev.length-2}</em>`:''}</span></button>`}).join('');
+  return`<div class="sec"><h3>Bientôt <button class="btn sm ghost" data-act="calopen" aria-expanded="false">Voir le calendrier</button></h3><div class="cw">${row}</div>${dayPanel(sd,false)}</div>`}
  const strip=['L','M','M','J','V','S','D'].map(x=>`<span class="dh" aria-hidden="true">${x}</span>`).join('')+Array.from({length:21},(_,i)=>{const d=addDays(mon,i),k=ymd(d),ev=eventsOn(d),past=k<ts;
   const mi=ev.slice(0,2).map(r=>`<svg viewBox="0 0 24 24">${IC[iconKey(r)].s}</svg>`).join('')+(ev.length>2?`<em>+${ev.length-2}</em>`:'');
   return`<button data-act="cal" data-d="${k}" class="${st.calSel===k?'on':''}${k===ts?' tdy':''}${past?' past':''}"${past?' disabled':''} aria-label="${esc(fmt(k))}, ${ev.length} rendez-vous"><b>${d.getDate()===1||i===0?`<small>${MABR[d.getMonth()]}</small>`:''}${d.getDate()}</b><span class="mi">${mi}</span></button>`}).join('');
- const sd=pYmd(st.calSel),ev=eventsOn(sd);
+ return`<div class="sec"><h3>Bientôt <button class="btn sm ghost" data-act="calopen" aria-expanded="true">Replier ▴</button></h3><div class="calg">${strip}</div>${dayPanel(sd,true)}</div>`}
+/* Détail d'un jour : ses rendez-vous, et de quoi en retirer ou en ajouter un ce jour-là */
+function dayPanel(sd,full){const ev=eventsOn(sd);
  const list=ev.map(r=>`<div class="evt">${ico(r)}<span style="flex:1">${esc(r.title)}<br><span class="muted">${(r.extra||[]).includes(st.calSel)?'Ajouté ce jour-là':r.mode==='period'?PER[r.period].l+' : à faire à partir de ce jour':esc(describe(r))}</span></span>${ADJ.includes(r.mode)?`<button class="btn sm ghost" data-act="cskip" data-id="${r.id}" data-d="${st.calSel}" aria-label="Retirer ${esc(r.title)} ce jour-là">Pas ce jour</button>`:''}</div>`).join('');
  const addable=all('ritual').filter(r=>ADJ.includes(r.mode)&&!occurs(r,sd)).sort((a,b)=>a.title.localeCompare(b.title));
  const addSel=addable.length?`<select id="caladd" data-d="${st.calSel}" aria-label="Ajouter un rendez-vous ce jour-là" style="margin-top:8px"><option value="">+ Ajouter un rendez-vous ce jour-là…</option>${addable.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select>`:'';
- return`<div class="sec"><h3>Bientôt <button class="btn sm ghost" data-act="calopen" aria-expanded="true">Replier ▴</button></h3><div class="calg">${strip}</div><p class="muted" style="margin:8px 0 4px">${esc((x=>x[0].toUpperCase()+x.slice(1))(pYmd(st.calSel).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})))}</p>${list||'<p class="muted">Rien de prévu ce jour-là.</p>'}${addSel}<p class="muted" style="margin:6px 0 0">Les jours changent cette semaine ? Retire ou ajoute un rendez-vous ici, sans toucher à ses jours habituels.</p></div>`}
-function timeSel(){const v=lsGet('bl-time')||'';const[d,t]=v.split('|');return d===today()&&t?(t==='all'?'all':+t):'all'}
+ return`<p class="muted" style="margin:10px 0 4px">${esc((x=>x[0].toUpperCase()+x.slice(1))(sd.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})))}</p>${list||'<p class="muted">Rien de prévu ce jour-là.</p>'}${addSel}${full?'<p class="muted" style="margin:6px 0 0">Les jours changent cette semaine ? Retire ou ajoute un rendez-vous ici, sans toucher à ses jours habituels.</p>':''}`}
+function timeSel(){return'all'}
+function timeSelOld(){const v=lsGet('bl-time')||'';const[d,t]=v.split('|');return d===today()&&t?(t==='all'?'all':+t):'all'}
 const nextDur=(q,n)=>n.kind==='task'?(n.x.small?15:(n.x.dur||30)):n.kind==='single'?DEFDUR[q.diff]:15;
 function vToday(s){
  const p=P(),wc=s.weeks[wk()]||0;
@@ -617,9 +622,9 @@ function vToday(s){
   if(lv)inner='';
   else if(n.kind==='pre')inner=`<div class="nextstep"><span class="t"><small>À préparer d’abord</small>${esc(n.x.title)}</span><button class="btn light" data-act="pre" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></div>`;
   else if(n.kind==='task'&&n.x.small)inner=`<div class="nextstep"><span class="t"><small>${dLabel(n.diff)} · à petits pas</small>${esc(n.x.title)}${ppBar(n.x)}<small>${ppTxt(n.x)}</small></span><span class="bcol"><button class="btn light sm" data-act="tick" data-id="${q.id}" data-sub="${n.x.id}">J’ai avancé</button><button class="btn on-dark sm" data-act="donenext" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></span></div>`;
-  else if(n.kind==='task')inner=`<div class="nextstep"><span class="t"><small>${dLabel(n.diff)} · ${DUR[n.x.dur]||''} · prochaine étape</small>${esc(n.x.title)}</span><button class="btn light" data-act="donenext" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></div>`;
+  else if(n.kind==='task')inner=`<div class="nextstep"><span class="t"><small>${dLabel(n.diff)} · prochaine étape</small>${esc(n.x.title)}</span><button class="btn light" data-act="donenext" data-id="${q.id}" data-sub="${n.x.id}">Fait</button></div>`;
   else if(n.kind==='finish')inner=`<div class="nextstep"><span class="t">Toutes les étapes sont faites</span><button class="btn light" data-act="finish" data-id="${q.id}">Terminer</button></div>`;
-  else inner=`<div class="nextstep"><span class="t"><small>${dLabel(q.diff)} · ${DUR[DEFDUR[q.diff]]} · quête sans étape</small>Coche-la quand c’est fait</span><button class="btn light" data-act="finish" data-id="${q.id}">Fait</button></div>`;
+  else inner=`<div class="nextstep"><span class="t"><small>${dLabel(q.diff)} · quête sans étape</small>Coche-la quand c’est fait</span><button class="btn light" data-act="finish" data-id="${q.id}">Fait</button></div>`;
   const easy=!lv&&live.length>1&&live[0].q===q;
   return`<div class="qc${lv?' leave':''}">${lv?'<div class="stamp">Quête terminée !<small>Direction la vitrine des trophées</small></div>':''}${easy?'<span class="easiest">Le plus simple</span>':''}<button class="qhead" data-act="check" data-id="${q.id}">${ico(q,dc(q.diff))}<span class="b"><h2>${esc(q.title)}</h2><span class="meta">${DF[q.diff].l}${q.skill?' · '+esc(q.skill):''} · ${real(q).length?q.tasks.filter(t=>t.done).length+'/'+q.tasks.length+' étapes':'sans étape'}</span></span><span class="px pc">${q.tasks.length?prog(q)+'%':''}</span></button><span class="bar"><i style="width:${prog(q)}%"></i></span>${pend(q).length&&!lv?`<button class="lockchip" data-act="prelist" data-id="${q.id}">${LOCK}${pend(q).length} prérequis à remplir</button>`:''}${inner}${q.note&&!lv?`<p class="note">Note : ${esc(q.note)}</p>`:''}</div>`}).join('');
  const nfree=Math.max(0,SL()-active().length-Object.keys(st.leaving).length);
@@ -628,7 +633,7 @@ function vToday(s){
  const ritH=rit.map(({r,s})=>{const n=r.steps.length,dn=ritIds(r,s.k).length;return`<button class="rit${s.lv?' rleave':''}" data-act="${n?'rcheck':'rdone'}" data-id="${r.id}" data-k="${s.k}">${ico(r)}<span class="t">${esc(r.title)}${s.lab?` <small class="muted">(${s.lab})</small>`:''}<small>${s.lv?'Fait ! À la prochaine fois':n?`${dn}/${n} étapes · toucher pour les cocher`:'Toucher quand c’est fait'}</small></span><span class="rc${s.lv?' on':''}" aria-hidden="true">${s.lv?'✓':''}</span></button>`}).join('');
  const ts=today(),doneT=all('ritual').flatMap(r=>r.done.filter(x=>x.on===ts&&!st.rleave[r.id]).map(x=>({r,k:x.k})));
  const doneH=doneT.length?`<div class="donechips"><span class="muted">Fait aujourd’hui (touche pour annuler) :</span>${doneT.map(({r,k})=>`<button class="chipd" data-act="rundo" data-id="${r.id}" data-k="${k}">✓ ${esc(r.title)}</button>`).join('')}</div>`:'';
- const chips=active().length?`<div class="tchips" role="group" aria-label="Temps disponible"><span class="muted">J’ai :</span>${[['all','Tout'],...DURS.map(d=>[d,DUR[d]])].map(([v,l])=>`<button data-act="time" data-v="${v}" class="${String(tm)===String(v)?'on':''}">${l}</button>`).join('')}</div>`:'';
+ const chips='';
  const hid=hidden?`<p class="muted">${live.length?'':'Aucune prochaine étape ne tient dans ce temps. Essaie le mode flemme ou choisis plus de temps. '}${hidden} quête${hidden>1?'s demandent':' demande'} plus de temps. <button class="lnk" data-act="time" data-v="all">Tout afficher</button></p>`:'';
  const nR=all('ritual').length;
  const ritSec=!nR?'':(ritH||doneH)?`<div class="sec" style="margin-top:0"><h3>Rendez-vous du jour <button class="btn sm ghost" data-act="radd">+ Ajouter</button></h3>${ritH||'<p class="muted">Tout est fait pour aujourd’hui. Bravo !</p>'}${doneH}</div>`
@@ -636,7 +641,7 @@ function vToday(s){
  return ban+ritSec+`<div class="${nR?'sec':''}"><h2 class="ttl">Ce soir <button class="help" data-act="help" aria-label="Aide : couleurs et symboles">?</button></h2>${chips}${cards}${hid}${tm==='all'?slots:''}</div>
  <div class="row" style="margin-top:4px"><button class="btn ghost" data-act="flemme" style="flex:1">Pas d’énergie ? Mode flemme : 30 minutes</button></div>
  ${calendar()}
- <div class="sec"><h3>Cette semaine</h3>${weekRow('Quêtes',wc,p.goal)}${weekRow('Rendez-vous',s.rweeks[wk()]||0,p.rgoal||3)}<p class="muted">Série de quêtes : ${streak(s.weeks)} semaine(s). Une semaine ratée est pardonnée chaque mois.</p></div>`}
+ <div class="sec"><h3>Cette semaine</h3>${weekRow('Quêtes',wc,p.goal)}${weekRow('Rendez-vous',s.rweeks[wk()]||0,p.rgoal||3)}</div>`}
 const weekRow=(l,n,g)=>`<div class="wkrow"><span class="wl">${l}</span><div class="week">${Array.from({length:Math.max(g,n)},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div><span class="px wn">${n}/${g}</span></div>`;
 function qFiltered(){const q=norm(st.qs||'').trim();return({active:active(),backlog:waiting(),done:done()}[st.qtab]).filter(p=>(!st.fdom||p.skill===st.fdom)&&(!st.fdiff||p.diff===st.fdiff)&&(!q||norm(p.title+' '+p.skill+' '+p.tasks.map(t=>t.title).join(' ')).includes(q)))}
 const qItem=p=>`<button class="item" data-act="open" data-id="${p.id}">${ico(p,dc(p.diff))}<span class="t">${esc(p.title)}<small>${DF[p.diff].l} · ${esc(p.skill||'Sans domaine')} · ${real(p).length?p.tasks.filter(t=>t.done).length+'/'+p.tasks.length+' étapes':'sans étape'}${pend(p).length?` · ${LOCK}${pend(p).length}`:''}</small></span><span class="pc">${p.status==='done'?'★':p.tasks.length?prog(p)+'%':''}</span></button>`;
@@ -690,7 +695,7 @@ function vHero(s){
 function vMore(){
  const p=P(),rs=all('ritual').sort((a,b)=>a.title.localeCompare(b.title)),ts=all('template').sort((a,b)=>a.title.localeCompare(b.title));
  const last=lsGet('bl-lastbackup');
- return`<div class="sec" style="margin-top:0"><h3>Rendez-vous et rituels <button class="btn sm" data-act="ritual-new">Ajouter</button></h3>
+ return`<div class="sec" style="margin-top:0"><h3>Rendez-vous <button class="btn sm" data-act="ritual-new">Ajouter</button></h3>
  ${rs.map(r=>`<button class="item" data-act="ritual-edit" data-id="${r.id}">${ico(r)}<span class="t">${esc(r.title)}<small>${esc(describe(r))}${r.skill&&r.skill!==r.title?' · '+esc(r.skill):''}</small></span></button>`).join('')||'<p class="muted">Ajoute ton sport ici : il reviendra tout seul les jours choisis.</p>'}
 </div>
  <div class="sec"><h3>Modèles de quêtes <button class="btn sm" data-act="tpl-new">Ajouter</button></h3>
@@ -736,10 +741,10 @@ const diffSel=(v)=>`<select name="diff" style="width:auto;flex:none" aria-label=
 /* Liste d'étapes : en lecture (Aujourd'hui) on ne fait que cocher ; en édition on peut tout changer */
 const GRIP='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function stepRows(o,mode){const isP=o.kind==='project'&&!o.draft,nx=o.tasks.find(t=>!t.done),bl=isP&&blocked(o);
- return`<div class="steps" data-id="${o.id}">`+o.tasks.map((t,i)=>`<div data-tid="${t.id}" class="step${t.done?' done':''}${isP&&t===nx&&!bl?' next':''}">${mode==='edit'?`<span class="grip" aria-label="Maintenir et glisser pour déplacer">${GRIP}</span>`:''}${isP?`<input type="checkbox" data-act="task" data-id="${o.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait">`:''}${mode==='edit'?`<button class="sd" data-act="sdiff" data-id="${o.id}" data-sub="${t.id}" style="background:${dc(t.diff)}" aria-label="Difficulté : ${DF[t.diff].l}, toucher pour changer"></button>`:`<span class="sd" style="background:${dc(t.diff)}" title="${DF[t.diff].l}"></span>`}${mode==='edit'?`<select class="dur" data-ch="stepdur" data-id="${o.id}" data-sub="${t.id}" aria-label="Durée de l’étape">${DURS.map(d=>`<option value="${d}"${(t.dur||30)===d?' selected':''}>${DUR[d]}</option>`).join('')}</select>`:`<span class="durr">${DUR[t.dur]||''}</span>`}${mode==='edit'?`<input class="t stepin" data-ch="steptitle" data-id="${o.id}" data-sub="${t.id}" value="${esc(t.title)}" aria-label="Nom de l’étape" enterkeyhint="done"><button class="ib" data-act="task-del" data-id="${o.id}" data-sub="${t.id}" aria-label="Supprimer">×</button>`:`<span class="t">${esc(t.title)}${t.small&&isP?`${ppBar(t)}<small class="muted">${ppTxt(t)}</small>`:''}</span>${t.small&&isP&&!t.done&&!bl?`<button class="btn sm ghost" data-act="tick" data-id="${o.id}" data-sub="${t.id}" aria-label="Une séance de plus">+1</button>`:''}`}${mode==='edit'?ppLine(o,t,isP):''}</div>`).join('')+'</div>'}
+ return`<div class="steps" data-id="${o.id}">`+o.tasks.map((t,i)=>`<div data-tid="${t.id}" class="step${t.done?' done':''}${isP&&t===nx&&!bl?' next':''}">${mode==='edit'?`<span class="grip" aria-label="Maintenir et glisser pour déplacer">${GRIP}</span>`:''}${isP?`<input type="checkbox" data-act="task" data-id="${o.id}" data-sub="${t.id}"${t.done?' checked':''}${bl&&!t.done?' disabled':''} aria-label="Fait">`:''}${mode==='edit'?`<button class="sd" data-act="sdiff" data-id="${o.id}" data-sub="${t.id}" style="background:${dc(t.diff)}" aria-label="Difficulté : ${DF[t.diff].l}, toucher pour changer"></button>`:`<span class="sd" style="background:${dc(t.diff)}" title="${DF[t.diff].l}"></span>`}${mode==='edit'?`<input class="t stepin" data-ch="steptitle" data-id="${o.id}" data-sub="${t.id}" value="${esc(t.title)}" aria-label="Nom de l’étape" enterkeyhint="done"><button class="ib" data-act="task-del" data-id="${o.id}" data-sub="${t.id}" aria-label="Supprimer">×</button>`:`<span class="t">${esc(t.title)}${t.small&&isP?`${ppBar(t)}<small class="muted">${ppTxt(t)}</small>`:''}</span>${t.small&&isP&&!t.done&&!bl?`<button class="btn sm ghost" data-act="tick" data-id="${o.id}" data-sub="${t.id}" aria-label="Une session de plus">+1</button>`:''}`}${mode==='edit'?ppLine(o,t,isP):''}</div>`).join('')+'</div>'}
 /* Réglage « à petits pas » sous chaque étape, en édition */
 function ppLine(o,t,isP){const opts=['<option value="0">?</option>',...Array.from({length:39},(_,i)=>i+2).map(n=>`<option value="${n}"${+t.est===n?' selected':''}>${n}</option>`)].join('');
- return`<div class="ppl"><label><input type="checkbox" data-ch="stepsmall" data-id="${o.id}" data-sub="${t.id}"${t.small?' checked':''}> À petits pas</label>${t.small?`<span>· environ <select data-ch="stepest" data-id="${o.id}" data-sub="${t.id}" aria-label="Nombre de séances estimé">${opts}</select> séances</span>${isP?`<span>· ${(t.sess||[]).length} faite${(t.sess||[]).length>1?'s':''}</span>${(t.sess||[]).length?`<button class="ib" data-act="untick" data-id="${o.id}" data-sub="${t.id}" aria-label="Retirer une séance">−1</button>`:''}`:''}`:''}</div>`}
+ return`<div class="ppl"><label><input type="checkbox" data-ch="stepsmall" data-id="${o.id}" data-sub="${t.id}"${t.small?' checked':''}> À petits pas</label>${t.small?`<span>· environ <select data-ch="stepest" data-id="${o.id}" data-sub="${t.id}" aria-label="Nombre de sessions estimé">${opts}</select> sessions</span>${isP?`<span>· ${(t.sess||[]).length} faite${(t.sess||[]).length>1?'s':''}</span>${(t.sess||[]).length?`<button class="ib" data-act="untick" data-id="${o.id}" data-sub="${t.id}" aria-label="Retirer une session">−1</button>`:''}`:''}`:''}</div>`}
 /* Glisser-déposer des étapes : on attrape la poignée à droite (marche au doigt et à la souris) */
 let drag=null;
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const row=g.closest('.step');drag={row,box:row.parentElement,y:e.clientY};row.classList.add('dragging');try{g.setPointerCapture(e.pointerId)}catch(err){}buzz()});
@@ -752,7 +757,7 @@ function endDrag(){if(!drag)return;const{row,box}=drag;drag=null;row.style.trans
  const p=clone(st.items[box.dataset.id]);if(!p)return;const order=[...box.children].map(r=>r.dataset.tid);
  const nt=order.map(id=>p.tasks.find(t=>t.id===id)).filter(Boolean);if(nt.length===p.tasks.length&&nt.some((t,i)=>t!==p.tasks[i])){p.tasks=nt;put(p);render()}renderSheet()}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
-const addStepForm=o=>`<form class="inline addf" data-form="addstep" data-id="${o.id}"><input name="title" placeholder="Nouvelle étape" required aria-label="Nouvelle étape">${diffSel(o.tasks.length?o.tasks[o.tasks.length-1].diff:'jaune')}<select name="dur" class="durs" aria-label="Durée">${DURS.map(d=>`<option value="${d}"${(o.tasks.length?o.tasks[o.tasks.length-1].dur:30)===d?' selected':''}>${DUR[d]}</option>`).join('')}</select><button class="btn" aria-label="Ajouter l’étape">+</button></form><p class="muted" style="margin:6px 0 0">Touche le nom d’une étape pour le modifier, le carré de couleur pour sa difficulté, la durée pour la changer, et glisse la poignée à gauche pour changer l’ordre.</p>`;
+const addStepForm=o=>`<form class="inline addf" data-form="addstep" data-id="${o.id}"><input name="title" placeholder="Nouvelle étape" required aria-label="Nouvelle étape">${diffSel(o.tasks.length?o.tasks[o.tasks.length-1].diff:'jaune')}<button class="btn" aria-label="Ajouter l’étape">+</button></form><p class="muted" style="margin:6px 0 0">Touche le nom d’une étape pour le modifier, le carré de couleur pour sa difficulté, et glisse la poignée à gauche pour changer l’ordre.</p>`;
 function preRows(p,edit){return p.prereqs.map(x=>`<div class="step${x.done?' done':''}">${p.draft?'':`<input type="checkbox" data-act="pre" data-id="${p.id}" data-sub="${x.id}"${x.done?' checked':''} aria-label="Fait">`}<span class="t">${esc(x.title)} <small class="muted">${x.type==='achat'?'achat':''}</small></span>${edit?`<button class="ib" data-act="pre-del" data-id="${p.id}" data-sub="${x.id}" aria-label="Supprimer">×</button>`:''}</div>`).join('')}
 function renderSheet(){
  const s=st.sheet;if(!s)return;const pn=$('#pn');let h='';
@@ -812,8 +817,8 @@ function renderSheet(){
   <label class="f">Étapes (facultatif), une par ligne<textarea name="steps" rows="4" placeholder="Ex. Préparer le sac&#10;Échauffement&#10;Étirements">${esc((r.steps||[]).map(x=>x.title).join('\n'))}</textarea></label>
   <p class="muted" style="margin:6px 0 0">Avec des étapes, le rendez-vous s’ouvre pour les cocher une à une ; il est validé à la dernière.</p>
   <div class="row"><button class="btn" style="flex:1">Enregistrer</button>${s.id?(st.confirm?`<button type="button" class="btn" style="background:#b3261e" data-act="rdel" data-id="${s.id}">Confirmer</button>`:`<button type="button" class="btn ghost" data-act="askdel">Supprimer</button>`):''}</div></form>`}
- else if(s.kind==='help'){h=hd('Comment lire l’écran')+`<h3 class="h3">Couleurs de difficulté</h3>${DIFFS.map(d=>`<p style="margin:6px 0;display:flex;gap:10px;align-items:center"><span class="dot" style="background:${dc(d)};width:16px;height:16px;border-radius:5px"></span><span><strong>${DF[d].l}</strong> · ${DF[d].d} · ${DUR[DEFDUR[d]]} par défaut</span></p>`).join('')}
-  <h3 class="h3">Symboles</h3><p style="margin:6px 0">${LOCK} <strong>Prérequis</strong> : des choses à préparer ou à acheter. Touche le cadenas pour les cocher.</p><p style="margin:6px 0"><strong>À petits pas</strong> : une longue étape qui avance par séances. « J’ai avancé » remplit sa jauge.</p><p style="margin:6px 0"><strong>J’ai : 15 min / 30 min…</strong> : ne garde que les quêtes dont la prochaine étape tient dans ce temps.</p><p style="margin:6px 0"><strong>Le plus simple</strong> : la quête la plus facile à avancer ce soir.</p>`}
+ else if(s.kind==='help'){h=hd('Comment lire l’écran')+`<h3 class="h3">Couleurs de difficulté</h3>${DIFFS.map(d=>`<p style="margin:6px 0;display:flex;gap:10px;align-items:center"><span class="dot" style="background:${dc(d)};width:16px;height:16px;border-radius:5px"></span><span><strong>${DF[d].l}</strong> · ${DF[d].d}</span></p>`).join('')}
+  <h3 class="h3">Symboles</h3><p style="margin:6px 0">${LOCK} <strong>Prérequis</strong> : des choses à préparer ou à acheter. Touche le cadenas pour les cocher.</p><p style="margin:6px 0"><strong>À petits pas</strong> : une longue étape qui avance par sessions. « J’ai avancé » remplit sa jauge.</p><p style="margin:6px 0"><strong>Le plus simple</strong> : la quête la plus facile à avancer ce soir.</p>`}
  else if(s.kind==='prelist'){const p=st.items[s.id];if(!p){closeSheet();return}const P_=pend(p),D_=p.prereqs.filter(x=>x.done);
   h=hd('Prérequis',ico(p,dc(p.diff)))+`<p class="muted">${esc(p.title)} · coche ce qui est fait. Les achats cochés valident aussi l’étape « Courses ».</p>`+(P_.length?P_.map(x=>`<label class="check"><input type="checkbox" data-act="pre" data-id="${p.id}" data-sub="${x.id}"><span class="t">${esc(x.title)} <small class="muted">${x.type==='achat'?'achat':''}</small></span></label>`).join(''):'<p><strong>Tout est prêt !</strong></p>')+(D_.length?`<p class="muted" style="margin-top:14px">Déjà fait :</p>`+D_.map(x=>`<label class="check done"><input type="checkbox" checked data-act="pre" data-id="${p.id}" data-sub="${x.id}"><span class="t">${esc(x.title)}</span></label>`).join(''):'')}
  else if(s.kind==='rcheck'){const r=st.items[s.id];if(!r){closeSheet();return}const ids=ritIds(r,s.k);

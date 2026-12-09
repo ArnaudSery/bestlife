@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **6.5**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **6.6**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -105,6 +105,13 @@ Tant que l'appli est en mode **Test**, ajoute l'adresse Gmail de chaque personne
 Les mises à jour que tu déposes sur GitHub profitent à tout le monde.
 
 ---
+
+## Nouveautés de la 6.6
+
+- « Bientôt » montre toujours les 7 prochains jours. Touche un jour pour voir ses rendez-vous juste en dessous. « Voir le calendrier » ouvre les 3 semaines complètes.
+- La phrase sur la série de quêtes a été retirée.
+- Un seul mot pour une seule chose : « rendez-vous » (plus de « rituel ») et « session » (plus de « séance »).
+- Plus de durée sur les étapes, ni de filtre « J'ai… ». Le mode flemme propose les étapes faciles ou moyennes (vertes ou jaunes), et aussi les étapes à petits pas, même difficiles.
 
 ## Nouveautés de la 6.5
 
