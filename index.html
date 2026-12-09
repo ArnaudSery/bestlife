@@ -160,6 +160,10 @@ span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
 .cw button.cd{border:0;background:var(--panel);cursor:pointer;min-height:64px}.cw button.cd.on{background:var(--plum);color:#ffffffb0}.cw button.cd.on b{color:#fff}.cw button.cd.on .mi svg{stroke:#fff}
 .cw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:10px;font-size:12px;color:var(--mute)}.cd b{font-size:16px;color:var(--ink);font-weight:600}.cd.tdy{box-shadow:inset 0 0 0 2px var(--acc)}
 .cd .mi{display:flex;gap:2px;min-height:15px}.cd .mi svg{width:14px;height:14px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.cd .mi em{font-style:normal;font-size:10px;color:var(--acc);font-weight:700}
+.wq .week i.f{background:var(--d2)}.wkrow.wq .wn{color:#b58f00}.wr .week i.f{background:var(--d1)}.wkrow.wr .wn{color:#1f8f45}
+:root[data-theme=dark] .wkrow.wq .wn{color:var(--d2)}:root[data-theme=dark] .wkrow.wr .wn{color:var(--d1)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wkrow.wq .wn{color:var(--d2)}:root:not([data-theme=light]) .wkrow.wr .wn{color:var(--d1)}}
+.ckr{display:flex;gap:2px;justify-content:center;min-height:14px}.ck{width:14px;height:14px;border-radius:50%;display:grid;place-items:center}.ck svg{width:10px;height:10px;fill:none;stroke:#241029;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.ck.q{background:var(--d2)}.ck.r{background:var(--d1)}
+.calg button.past{opacity:.75}.calg button.past b,.calg button.past .mi{opacity:.55}
 .dur{border:0;border-radius:8px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;padding:0 4px;min-height:30px;flex:none;cursor:pointer;white-space:nowrap;width:74px;text-align:center;text-align-last:center}.durs{flex:0 0 96px!important;width:96px}
 .wkrow{display:flex;align-items:center;gap:10px;margin-top:8px}.wkrow .wl{width:96px;flex:none;font-size:14px;color:var(--mute)}.wkrow .week{flex:1;margin:0}.wkrow .wn{width:44px;text-align:right;color:var(--acc);flex:none}.durr{font-size:12px;color:var(--mute);white-space:nowrap;flex:none;width:44px;text-align:right}
 .tchips{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}.tchips button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;cursor:pointer;white-space:nowrap}.tchips button.on{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:600}
@@ -197,7 +201,7 @@ span.sd{cursor:default;width:14px;height:14px;border-radius:4px}
 .calg button{min-height:60px;border:0;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:6px 2px;cursor:pointer;color:var(--ink)}
 .calg button b{font-size:16px;font-weight:600;line-height:1.1;display:flex;flex-direction:column;align-items:center}.calg button b small{font-size:10px;font-weight:500;color:var(--mute)}
 .calg .mi{display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:center}.calg .mi svg{width:15px;height:15px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.calg .mi em{font-style:normal;font-size:10px;color:var(--acc);font-weight:700}
-.calg button.tdy{box-shadow:inset 0 0 0 2px var(--acc)}.calg button.past{opacity:.4;cursor:default}
+.calg button.tdy{box-shadow:inset 0 0 0 2px var(--acc)}.calg button.past{cursor:default}
 .calg button.on{background:var(--plum);color:#fff}.calg button.on b small{color:#ffffffb0}.calg button.on .mi svg{stroke:#fff}.calg button.on .mi em{color:#fff}
 .hname{display:flex;align-items:center;gap:6px}.hname input{background:transparent;border:0;border-bottom:2px dashed #ffffff55;border-radius:0;color:#fff;font-family:Fredoka,Rubik,sans-serif;font-weight:700;font-size:26px;padding:0;min-height:40px;width:100%}.hname input:focus{outline:none;border-bottom-color:#fff}.hname span{opacity:.7}
 .cal{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px}
@@ -218,7 +222,7 @@ form[data-m=weekly] .m-weekly,form[data-m=monthly] .m-monthly,form[data-m=yearly
 <script src="config.js"></script>
 <script>
 {
-const APP_VERSION='6.6';
+const APP_VERSION='6.7';
 const SCHEMA=8;
 /* Difficulté : la couleur dit d'un coup d'œil si c'est simple ou costaud */
 const DIFFS=['vert','jaune','orange','rouge'];
@@ -460,13 +464,13 @@ function firstOcc(r){const t=new Date();for(let i=0;i<400;i++){const d=addDays(t
 /* L'XP n'est jamais stockée : elle est recalculée à partir de ce que tu as vraiment fait */
 function stats(){
  const xp={},weeks={},icons={},days={},ev=[];
- const rweeks={};
+ const rweeks={},qdays={},rdays={};
  /* sess : 1 = session de quête (étape, quête sans étape, mode flemme), 'r' = rendez-vous validé */
- const add=(o,n,d,sess)=>{const sk=o.skill||o.title||'Divers';if(!icons[sk])icons[sk]=o;xp[sk]=(xp[sk]||0)+n;if(d){ev.push({d,sk,n});if(sess){const k=wk(pYmd(d)),W=sess==='r'?rweeks:weeks;W[k]=(W[k]||0)+1;days[d]=(days[d]||0)+1}}};
+ const add=(o,n,d,sess)=>{const sk=o.skill||o.title||'Divers';if(!icons[sk])icons[sk]=o;xp[sk]=(xp[sk]||0)+n;if(d){ev.push({d,sk,n});if(sess){const k=wk(pYmd(d)),W=sess==='r'?rweeks:weeks;W[k]=(W[k]||0)+1;days[d]=(days[d]||0)+1;const DD=sess==='r'?rdays:qdays;DD[d]=(DD[d]||0)+1}}};
  all('project').forEach(p=>{p.tasks.forEach(t=>{if(t.done)add(p,XP.step[t.diff]||10,t.doneAt,1);(t.sess||[]).forEach(d=>add(p,XP.tick,d,1))});p.prereqs.forEach(x=>x.done&&add(p,XP.prereq,x.doneAt));if(p.status==='done'){add(p,XP.quest[p.diff]||20,p.doneAt);if(!real(p).length)add(p,XP.step[p.diff]||10,p.doneAt,1)}});
  all('ritual').forEach(r=>r.done.forEach(x=>add(r,XP.ritual,x.on,'r')));
  (P().flemme||[]).forEach(f=>add({skill:f.skill||'Divers'},XP.flemme,f.date,1));
- return{xp,weeks,rweeks,icons,days,ev,total:Object.values(xp).reduce((a,b)=>a+b,0)}}
+ return{xp,weeks,rweeks,qdays,rdays,icons,days,ev,total:Object.values(xp).reduce((a,b)=>a+b,0)}}
 function act(fn,quiet){const b=stats();const r=fn();const a=stats();
  const hb=HR(b.total).n,ha=HR(a.total).n;let up=null;
  if(ha>hb)up=heroName()+' passe niveau '+ha+' !';
@@ -578,7 +582,7 @@ const dLabel=d=>`<span style="display:inline-flex;align-items:center;gap:6px"><s
 const heroName=()=>(P().name||'').trim()||'Héros';
 function heroChip(s){const h=HR(s.total),c=$('#hero');c.classList.toggle('on',st.tab==='hero');c.innerHTML=`<span class="badge px">${h.n}</span><span style="min-width:0"><span class="nm">${esc(heroName())}</span><small>niveau ${h.n}</small><span class="mini"><i style="width:${Math.round(100*h.into/h.need)}%"></i></span></span>`}
 function render(){
- const s=stats();heroChip(s);
+ const s=stats();st.ds=s;heroChip(s);
  const got=achieved(s);if(!st.ach)st.ach=got;else{got.forEach(id=>{if(!st.ach.has(id)){const a=ACH.find(x=>x.id===id);toast('Succès débloqué : '+a.n,1)}});st.ach=got}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
  $('#view').innerHTML=({today:vToday,quests:vQuests,shop:vShop,hero:vHero,more:vMore}[st.tab]||vToday)(s);
  const sel=$('.cal .on');if(sel&&sel.dataset.first!=='1')sel.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -588,15 +592,19 @@ function render(){
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const legend=()=>`<div class="legend">${DIFFS.map(d=>`<span>${dLabel(d)}</span>`).join('')}</div>`;
 function eventsOn(d){return all('ritual').filter(r=>occurs(r,d)).sort((a,b)=>a.title.localeCompare(b.title))}
+/* Coches du calendrier : jaune = au moins une session de quête ce jour-là, vert = au moins un rendez-vous fait */
+const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
+function doneMarks(k){const s=st.ds||{qdays:{},rdays:{}},q=s.qdays[k]||0,r=s.rdays[k]||0;if(!q&&!r)return'';
+ return`<span class="ckr">${q?`<i class="ck q" title="${q} session${q>1?'s':''} de quête">${CK}</i>`:''}${r?`<i class="ck r" title="${r} rendez-vous fait${r>1?'s':''}">${CK}</i>`:''}</span>`}
 function calendar(){
  const t=new Date(),ts=today(),mon=addDays(t,-((t.getDay()+6)%7));
  const sd=pYmd(st.calSel);
  if(!st.calOpen){const L=['D','L','M','M','J','V','S'];const row=Array.from({length:7},(_,i)=>{const d=addDays(t,i),k=ymd(d),ev=eventsOn(d);
-   return`<button class="cd${i===0?' tdy':''}${st.calSel===k?' on':''}" data-act="cal" data-d="${k}" aria-label="${esc(fmt(k))}, ${ev.length} rendez-vous"><small>${i===0?'Auj.':L[d.getDay()]}</small><b>${d.getDate()}</b><span class="mi">${ev.slice(0,2).map(r=>`<svg viewBox="0 0 24 24">${IC[iconKey(r)].s}</svg>`).join('')}${ev.length>2?`<em>+${ev.length-2}</em>`:''}</span></button>`}).join('');
+   return`<button class="cd${i===0?' tdy':''}${st.calSel===k?' on':''}" data-act="cal" data-d="${k}" aria-label="${esc(fmt(k))}, ${ev.length} rendez-vous"><small>${i===0?'Auj.':L[d.getDay()]}</small><b>${d.getDate()}</b><span class="mi">${ev.slice(0,2).map(r=>`<svg viewBox="0 0 24 24">${IC[iconKey(r)].s}</svg>`).join('')}${ev.length>2?`<em>+${ev.length-2}</em>`:''}</span>${doneMarks(k)}</button>`}).join('');
   return`<div class="sec"><h3>Bientôt <button class="btn sm ghost" data-act="calopen" aria-expanded="false">Voir le calendrier</button></h3><div class="cw">${row}</div>${dayPanel(sd,false)}</div>`}
  const strip=['L','M','M','J','V','S','D'].map(x=>`<span class="dh" aria-hidden="true">${x}</span>`).join('')+Array.from({length:21},(_,i)=>{const d=addDays(mon,i),k=ymd(d),ev=eventsOn(d),past=k<ts;
   const mi=ev.slice(0,2).map(r=>`<svg viewBox="0 0 24 24">${IC[iconKey(r)].s}</svg>`).join('')+(ev.length>2?`<em>+${ev.length-2}</em>`:'');
-  return`<button data-act="cal" data-d="${k}" class="${st.calSel===k?'on':''}${k===ts?' tdy':''}${past?' past':''}"${past?' disabled':''} aria-label="${esc(fmt(k))}, ${ev.length} rendez-vous"><b>${d.getDate()===1||i===0?`<small>${MABR[d.getMonth()]}</small>`:''}${d.getDate()}</b><span class="mi">${mi}</span></button>`}).join('');
+  return`<button data-act="cal" data-d="${k}" class="${st.calSel===k?'on':''}${k===ts?' tdy':''}${past?' past':''}"${past?' disabled':''} aria-label="${esc(fmt(k))}, ${ev.length} rendez-vous"><b>${d.getDate()===1||i===0?`<small>${MABR[d.getMonth()]}</small>`:''}${d.getDate()}</b><span class="mi">${mi}</span>${doneMarks(k)}</button>`}).join('');
  return`<div class="sec"><h3>Bientôt <button class="btn sm ghost" data-act="calopen" aria-expanded="true">Replier ▴</button></h3><div class="calg">${strip}</div>${dayPanel(sd,true)}</div>`}
 /* Détail d'un jour : ses rendez-vous, et de quoi en retirer ou en ajouter un ce jour-là */
 function dayPanel(sd,full){const ev=eventsOn(sd);
@@ -641,8 +649,8 @@ function vToday(s){
  return ban+ritSec+`<div class="${nR?'sec':''}"><h2 class="ttl">Ce soir <button class="help" data-act="help" aria-label="Aide : couleurs et symboles">?</button></h2>${chips}${cards}${hid}${tm==='all'?slots:''}</div>
  <div class="row" style="margin-top:4px"><button class="btn ghost" data-act="flemme" style="flex:1">Pas d’énergie ? Mode flemme : 30 minutes</button></div>
  ${calendar()}
- <div class="sec"><h3>Cette semaine</h3>${weekRow('Quêtes',wc,p.goal)}${weekRow('Rendez-vous',s.rweeks[wk()]||0,p.rgoal||3)}</div>`}
-const weekRow=(l,n,g)=>`<div class="wkrow"><span class="wl">${l}</span><div class="week">${Array.from({length:Math.max(g,n)},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div><span class="px wn">${n}/${g}</span></div>`;
+ <div class="sec"><h3>Cette semaine</h3>${weekRow('Quêtes',wc,p.goal,'wq')}${weekRow('Rendez-vous',s.rweeks[wk()]||0,p.rgoal||3,'wr')}</div>`}
+const weekRow=(l,n,g,c)=>`<div class="wkrow ${c||''}"><span class="wl">${l}</span><div class="week">${Array.from({length:Math.max(g,n)},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div><span class="px wn">${n}/${g}</span></div>`;
 function qFiltered(){const q=norm(st.qs||'').trim();return({active:active(),backlog:waiting(),done:done()}[st.qtab]).filter(p=>(!st.fdom||p.skill===st.fdom)&&(!st.fdiff||p.diff===st.fdiff)&&(!q||norm(p.title+' '+p.skill+' '+p.tasks.map(t=>t.title).join(' ')).includes(q)))}
 const qItem=p=>`<button class="item" data-act="open" data-id="${p.id}">${ico(p,dc(p.diff))}<span class="t">${esc(p.title)}<small>${DF[p.diff].l} · ${esc(p.skill||'Sans domaine')} · ${real(p).length?p.tasks.filter(t=>t.done).length+'/'+p.tasks.length+' étapes':'sans étape'}${pend(p).length?` · ${LOCK}${pend(p).length}`:''}</small></span><span class="pc">${p.status==='done'?'★':p.tasks.length?prog(p)+'%':''}</span></button>`;
 function qList(){const L=qFiltered(),base={active:active(),backlog:waiting(),done:done()}[st.qtab].length,f=st.qs||st.fdom||st.fdiff;

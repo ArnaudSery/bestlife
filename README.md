@@ -2,7 +2,7 @@
 
 Ton journal de quêtes : une appli installée sur ton téléphone, qui marche sans connexion. Tes données ne quittent jamais le téléphone.
 
-Version actuelle : **6.6**. Le numéro de la version installée est en bas de l'onglet **Plus**.
+Version actuelle : **6.7**. Le numéro de la version installée est en bas de l'onglet **Plus**.
 
 ---
 
@@ -105,6 +105,11 @@ Tant que l'appli est en mode **Test**, ajoute l'adresse Gmail de chaque personne
 Les mises à jour que tu déposes sur GitHub profitent à tout le monde.
 
 ---
+
+## Nouveautés de la 6.7
+
+- Couleurs distinctes : les quêtes en **jaune**, les rendez-vous en **vert**, dans les compteurs « Cette semaine ».
+- Dans le calendrier, chaque jour où tu as fait quelque chose affiche une coche dans un rond jaune (au moins une session de quête) et/ou vert (au moins un rendez-vous fait). Les jours passés de la semaine restent lisibles pour voir ce que tu as fait.
 
 ## Nouveautés de la 6.6
 
